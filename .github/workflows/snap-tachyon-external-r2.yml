@@ -1,0 +1,90 @@
+name: SNAP! R2 real Tachyon external challenge
+on:
+  push:
+    branches: [research/external-beacon-witness-r1-20261130]
+    paths:
+      - 'tools/snap_tachyon_external_r2.py'
+      - '.github/workflows/snap-tachyon-external-r2.yml'
+      - 'conformance/SNAP-TACHYON-EXTERNAL-R2-PROTOCOL.json'
+permissions:
+  contents: read
+jobs:
+  pre-return:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      view_sha: ${{ steps.freeze.outputs.view_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Demi_Head
+          ref: 69bb35b776b9d5364ad14bd03289e6484ec9b4c6
+          path: tachyon
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify immutable source pins
+        run: |
+          test "$(git -C tachyon rev-parse HEAD)" = 69bb35b776b9d5364ad14bd03289e6484ec9b4c6
+          test "$(git -C tachyon hash-object tools/tachyon_r6h_conditional_regret.py)" = ee3b38d26ab900ebd83e6eecb59095c6e7b6128c
+          test "$(git hash-object tools/snap_external_pilot.py)" = 2b789912ba352c3ff582c8948cbe7a969b20bc46
+          python -m pip install --disable-pip-version-check py-ecc==8.0.0
+      - name: Externally timestamp plan, CREATED, Tachyon PRE_RETURN and view
+        id: freeze
+        run: python tools/snap_tachyon_external_r2.py prepare out/snap-r2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snap-r2-pre-return-${{ github.run_attempt }}
+          path: out/snap-r2/
+          if-no-files-found: warn
+          retention-days: 90
+  external-target:
+    needs: pre-return
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --disable-pip-version-check py-ecc==8.0.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: snap-r2-pre-return-${{ github.run_attempt }}
+          path: out/snap-r2
+      - name: Verify freeze then acquire only fixed signed external rounds
+        env:
+          EXPECTED_VIEW_SHA: ${{ needs.pre-return.outputs.view_sha }}
+        run: python tools/snap_tachyon_external_r2.py observe out/snap-r2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snap-r2-terminal-${{ github.run_attempt }}
+          path: out/snap-r2/
+          if-no-files-found: warn
+          retention-days: 90
+  replay:
+    needs: external-target
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --disable-pip-version-check py-ecc==8.0.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: snap-r2-terminal-${{ github.run_attempt }}
+          path: out/snap-r2
+      - name: Read-only replay on separate runner
+        run: python tools/snap_tachyon_external_r2.py verify out/snap-r2
