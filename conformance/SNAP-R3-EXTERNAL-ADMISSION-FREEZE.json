@@ -1,0 +1,63 @@
+{
+  "id": "SNAP_R3_EXTERNAL_ADMISSION_FREEZE",
+  "status": "BLOCKED_PENDING_REAL_EXTERNAL_EVIDENCE",
+  "intake": "https://github.com/Hawkar-usls/AIFC/issues/74",
+  "quorum": {
+    "n": 4,
+    "f": 1,
+    "q": 3,
+    "unit": "FAILURE_DOMAIN",
+    "actual_admitted_operators": 0,
+    "rule": "2q>n+f; q<=n-f; native receipts, external genesis root and freshness required",
+    "do_not_count": [
+      "GitHub jobs",
+      "TSA signatures",
+      "drand relays",
+      "self-generated test keys"
+    ]
+  },
+  "entropy": {
+    "current_source": "drand Quicknet",
+    "current_unconditional_bound": {
+      "numerator_dec": "1",
+      "denominator_dec": "1",
+      "canonical_reduced": true
+    },
+    "meaning": "Only universally safe upper bound with no admitted source assumptions; scientifically uninformative, not an admitted entropy profile.",
+    "alternatives": [
+      {
+        "id": "COMPUTATIONAL_BEACON",
+        "requirements": [
+          "Explicit computational null and bounded adversary",
+          "security reduction and quantitative advantage applicable to pinned chain",
+          "threshold key history and earliest-generation review",
+          "conditional view and external ratification"
+        ],
+        "formula": "p_i <= min(1, 2^-m + epsilon_i) only if a conditional distinguishing advantage epsilon_i for this exact prediction game is established."
+      },
+      {
+        "id": "PHYSICAL_CONDITIONED_SOURCE",
+        "references": [
+          "https://csrc.nist.gov/pubs/sp/800/90/b/final",
+          "https://csrc.nist.gov/pubs/sp/800/90/c/final",
+          "https://csrc.nist.gov/projects/cryptographic-module-validation-program/entropy-validations"
+        ],
+        "requirements": [
+          "External entropy operator and device-specific evidence",
+          "conditional raw entropy and extractor proof including side information, health/restart and rollback controls",
+          "independently justified per-trial bound and failure accounting"
+        ],
+        "formula": "p_i <= min(1, 2^-m + epsilon_i) if the conditional target law is within total variation epsilon_i of uniform for every admitted history; alternative direct min-entropy bound 2^-h if certified for that target and history."
+      }
+    ]
+  },
+  "hard_hold": [
+    "No new random prediction campaign before external admission review",
+    "No retroactive promotion of R1/R2",
+    "No numeric nontrivial bound asserted without external evidence",
+    "No synthetic witness enrollment",
+    "No AURA, oracle or model authority over admission"
+  ],
+  "operator_kit": "tools/snap_r3_witness_sign.py",
+  "bound_tool": "tools/snap_r3_bound.py"
+}
