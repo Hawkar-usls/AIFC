@@ -1,0 +1,26 @@
+name: SNAP! R3 admission helper conformance
+on:
+  push:
+    branches: [research/external-beacon-witness-r1-20261130]
+    paths:
+      - 'tools/snap_r3_*.py'
+      - 'reference/tests/test_snap_r3_helpers.py'
+      - '.github/workflows/snap-r3-admission-helpers.yml'
+permissions:
+  contents: read
+jobs:
+  fixture-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r reference/verifier/requirements.txt cryptography==45.0.7
+      - name: Fixture-only native signing and conditional bound checks
+        run: |
+          python -m unittest discover -s reference/tests -p test_snap_r3_helpers.py -v
+          echo SNAP_R3_HELPERS_PASS__NO_EXTERNAL_ADMISSION
