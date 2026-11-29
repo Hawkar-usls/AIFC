@@ -27,6 +27,8 @@ def sign(receipt,policy,registry,content,key,db):
     if "trial_index" in content:require(content["trial_index"]==receipt.get("trial_index"),"CONTENT_TRIAL")
     witnesses=registry["witnesses"];fm=registry["fault_model"]
     require((fm["n"],fm["f"],fm["q"])==(4,1,3) and len(witnesses)==4 and len({w["failure_domain"] for w in witnesses})==4 and len({w["witness_id"] for w in witnesses})==4,"R3_REGISTRY_SHAPE")
+    require(len({k["public_key"] for w in witnesses for k in w["keys"]})==sum(len(w["keys"]) for w in witnesses),"DUPLICATE_REGISTRY_KEY")
+    if content["schema"]=="AIFC/trial-ledger-event/v1":require(content["state_to"]==receipt["logical_position"],"POSITION_MISMATCH")
     eligible=[k for w in witnesses if w["witness_id"]==receipt["witness_id"] and w["status"]=="ACTIVE" for k in w["keys"] if k["key_id"]==receipt["key_id"] and k["status"]=="ACTIVE" and k["valid_from_registry_sequence"]<=registry["registry_sequence"] and (k.get("valid_until_registry_sequence") is None or registry["registry_sequence"]<=k["valid_until_registry_sequence"])]
     pub=key.public_key().public_bytes(serialization.Encoding.Raw,serialization.PublicFormat.Raw).hex()
     require(len(eligible)==1 and eligible[0]["public_key"]==pub,"KEY_NOT_ELIGIBLE")
