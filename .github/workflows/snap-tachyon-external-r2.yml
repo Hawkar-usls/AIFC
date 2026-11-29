@@ -9,7 +9,16 @@ on:
 permissions:
   contents: read
 jobs:
+  scientific-admission:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: SNAP admission hard hold
+        run: |
+          echo 'SNAP_ADMISSION_HOLD: external quorum, entropy and independent verifier not admitted. Historical campaign closed.'
+          exit 1
   pre-return:
+    needs: scientific-admission
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -44,7 +53,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
   external-target:
-    needs: pre-return
+    needs: [scientific-admission, pre-return]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
