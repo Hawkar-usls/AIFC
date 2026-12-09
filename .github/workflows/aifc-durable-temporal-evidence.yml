@@ -1,0 +1,117 @@
+name: AIFC durable temporal evidence
+on:
+  workflow_run:
+    workflows: ['JANUS Conductor repository node', 'AIFC Verifier Environment Self-Audit v0.4']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Exact completed AIFC main run ID
+        required: true
+        type: string
+  push:
+    branches: [main]
+    paths: ['.github/workflows/aifc-durable-temporal-evidence.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: aifc-durable-evidence-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.repository == 'Hawkar-usls/AIFC' && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Archive only exact allowlisted public receipts, no artifact execution
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id || '48403001740' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, json, re, hashlib, subprocess, urllib.request, urllib.error
+          from pathlib import Path
+          repo=os.environ["GITHUB_REPOSITORY"]; rid=os.environ["RUN_ID"]
+          assert repo=="Hawkar-usls/AIFC" and re.fullmatch(r"[0-9]{1,20}",rid)
+          def get(endpoint):
+              return json.loads(subprocess.check_output(["gh","api","--method","GET",endpoint],timeout=25))
+          base=f"repos/{repo}/actions"; run=get(f"{base}/runs/{rid}")
+          assert run["status"]=="completed" and run["head_branch"]=="main"
+          assert run["head_repository"]["full_name"]==repo and run["repository"]["full_name"]==repo
+          names={"JANUS Conductor repository node":r"conductor-node-r23-"+rid+r"-[0-9]+",
+                 "AIFC Verifier Environment Self-Audit v0.4":r"verifier-a-v04-(?:ci-attestation|platform-receipt)-"+rid}
+          assert run["name"] in names
+          items=get(f"{base}/runs/{rid}/artifacts?per_page=100")
+          assert items["total_count"]<=100
+          out=Path(os.environ["RUNNER_TEMP"])/"aifc-evidence"/rid/str(run["run_attempt"])
+          out.mkdir(parents=True)
+          records=[]
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          for a in items["artifacts"]:
+              if not re.fullmatch(names[run["name"]],a["name"]): continue
+              rec={k:a.get(k) for k in ("id","name","digest","size_in_bytes","expired")}
+              rec["status"]="HOLD_UNAVAILABLE"
+              if a.get("expired") is False and 0<a["size_in_bytes"]<=2_000_000 and re.fullmatch(r"sha256:[a-f0-9]{64}",a.get("digest") or ""):
+                  try:
+                      url=f"https://api.github.com/{base}/artifacts/{a['id']}/zip"
+                      req=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"})
+                      try:
+                          with urllib.request.build_opener(NoRedirect).open(req,timeout=25) as response:
+                              location=response.headers.get("Location")
+                      except urllib.error.HTTPError as exc:
+                          if exc.code!=302: raise
+                          location=exc.headers.get("Location")
+                      assert location and location.startswith("https://")
+                      with urllib.request.urlopen(location,timeout=25) as response:
+                          data=response.read(2_000_001)
+                      assert len(data)<=2_000_000 and "sha256:"+hashlib.sha256(data).hexdigest()==a["digest"]
+                      path=f"artifact-{a['id']}.zip"; (out/path).write_bytes(data)
+                      rec.update(status="EXACT_BYTES_ARCHIVED",file=path)
+                  except (OSError,AssertionError,ValueError):
+                      rec["status"]="HOLD_DOWNLOAD_OR_DIGEST"
+              records.append(rec)
+          report={"schema":"janus.aifc.durable_evidence.v1","repository":repo,"run_id":run["id"],
+             "run_attempt":run["run_attempt"],"source_sha":run["head_sha"],"workflow":run["name"],
+             "run_created_at":run["created_at"],"run_updated_at":run["updated_at"],
+             "conclusion":run["conclusion"],"artifacts":records,
+             "artifact_attempt_attribution":"RUN_LEVEL_ONLY","historical_replay_restored":False,
+             "scientific_authority_promoted":False,"authority_delta":0}
+          (out/"receipt.json").write_text(json.dumps(report,sort_keys=True,indent=2)+"\n")
+          print("AIFC_DURABLE_EVIDENCE",rid,len(records),sum(r["status"]=="EXACT_BYTES_ARCHIVED" for r in records))
+          PY
+      - name: Append receipt to isolated evidence branch without rewriting history
+        run: |
+          set -euo pipefail
+          branch=aifc-evidence-archive
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            git fetch origin "$branch"
+            git switch -C "$branch" FETCH_HEAD
+          else
+            git switch --orphan "$branch"
+          fi
+          mkdir -p evidence
+          python3 - <<'PY'
+          import os, shutil
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"aifc-evidence"
+          for f in root.glob("*/*/*"):
+              p=Path("evidence")/f.relative_to(root)
+              p.parent.mkdir(parents=True,exist_ok=True)
+              if p.exists():
+                  assert p.read_bytes()==f.read_bytes(),"ARCHIVE_IMMUTABLE_CONFLICT"
+              else: shutil.copyfile(f,p)
+          PY
+          git add evidence
+          git diff --cached --quiet && exit 0
+          git config user.name 'aifc-evidence[bot]'
+          git config user.email 'aifc-evidence[bot]@users.noreply.github.com'
+          git commit -m 'AIFC: append exact run evidence'
+          git push origin HEAD:"$branch"
