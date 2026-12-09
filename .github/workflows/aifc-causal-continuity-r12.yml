@@ -1,0 +1,67 @@
+name: AIFC R1.2 causal continuity candidate admission
+on:
+  push:
+    branches: [evidence/prospective-48403332309]
+    paths:
+      - '.github/workflows/aifc-causal-continuity-r12.yml'
+      - 'tools/causal_continuity_candidate.py'
+      - 'conformance/CAUSAL-CONTINUITY-RELEASE-PIN-48403332309.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.ref == 'refs/heads/evidence/prospective-48403332309'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # GitHub requires contents: write to read unpublished draft releases.
+    # Only this branch-push job receives it; the download step performs GET only.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.13'
+      - name: Download pinned draft release assets without consulting Actions Artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pin=conformance/CAUSAL-CONTINUITY-RELEASE-PIN-48403332309.json
+          rid=$(jq -er .release_id "$pin")
+          gh api "repos/$GITHUB_REPOSITORY/releases/$rid" > release.json
+          jq -e --argjson rid "$rid" '.id==$rid and .tag_name=="aifc-prospective-48403332309" and .draft==true' release.json
+          jq -cS '[.assets[] | {id,name,digest,size}] | sort_by(.name)' release.json > actual.json
+          jq -cS '.assets | sort_by(.name)' "$pin" > expected.json
+          cmp actual.json expected.json
+          mkdir bundle
+          jq -r '.assets[] | [.id,.name] | @tsv' "$pin" | while IFS=$'\t' read -r id name; do
+            gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "bundle/$name"
+          done
+      - name: Replay original bytes and prospective semantics
+        run: python tools/causal_continuity_candidate.py bundle admission
+      - name: Negative controls on actual archive copies
+        run: |
+          set -euo pipefail
+          cp -r bundle corrupted
+          zip=$(find corrupted -name '*.zip' | sort | head -1)
+          printf X >> "$zip"
+          if python tools/causal_continuity_candidate.py corrupted rejected-tamper > tamper.log 2>&1; then exit 1; fi
+          grep RELEASE_ASSET_DIGEST_MISMATCH tamper.log
+          rm -r corrupted
+          cp -r bundle corrupted
+          rm corrupted/archive-pin.json
+          if python tools/causal_continuity_candidate.py corrupted rejected-missing > missing.log 2>&1; then exit 1; fi
+          grep ASSET_SET_MISMATCH missing.log
+          test ! -e rejected-tamper
+          test ! -e rejected-missing
+          echo NEGATIVE_CONTROLS=2/2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: aifc-causal-continuity-candidate-${{ github.run_id }}
+          path: admission/
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,101 @@
+{
+  "schema": "AIFC/causal-continuity-release-pin/v1",
+  "repository": "Hawkar-usls/AIFC",
+  "release_id": 475819800,
+  "tag": "aifc-prospective-48403332309",
+  "source_run": 48403332309,
+  "source_attempt": 1,
+  "source_head": "e96fdb415230852bb1893c1e20d5f19e8f816634",
+  "assets": [
+    {
+      "id": 857243507,
+      "name": "16332339941.json",
+      "digest": "sha256:44f3c0f6ab9f2c46781e427a6e5e5ca232734e6ad2a6a831bb843098fbf14cd1",
+      "size": 555
+    },
+    {
+      "id": 857243508,
+      "name": "16332339941.zip",
+      "digest": "sha256:18cce212f730bc925e5870453acf929261a72d5d17a0458e1515a703f3338ffd",
+      "size": 1072
+    },
+    {
+      "id": 857243503,
+      "name": "16333788919.json",
+      "digest": "sha256:3006d9863c7570c16ddfc9b20d545b04c021677b7476d423ed2c718e934d1b89",
+      "size": 554
+    },
+    {
+      "id": 857243502,
+      "name": "16333788919.zip",
+      "digest": "sha256:6258eadc671fa7ccb6e73f6d26c03a00967d1b1fa48ad8de0fe0ae6a4315e60d",
+      "size": 884
+    },
+    {
+      "id": 857243504,
+      "name": "16333882009.json",
+      "digest": "sha256:a7485ff2294d629353ac4a4ca6ad3d84366b303544decf537a6e5608ae8ec16a",
+      "size": 555
+    },
+    {
+      "id": 857243547,
+      "name": "16333882009.zip",
+      "digest": "sha256:bc6f53bf33f8028f99a6de1a6f533d0049f84dc4cbae5398d9123615120fd0a1",
+      "size": 1072
+    },
+    {
+      "id": 857243545,
+      "name": "16333941590.json",
+      "digest": "sha256:0ce1db21f5abd87fbdcf640cce3d58e6c8799d2ed21940f65b016f3e46ce11b7",
+      "size": 554
+    },
+    {
+      "id": 857243550,
+      "name": "16333941590.zip",
+      "digest": "sha256:1f304f1b52eecb5d68bfefcf882feb474089c69a2ccc9defb15be84daca63dde",
+      "size": 884
+    },
+    {
+      "id": 857243552,
+      "name": "16334193753.json",
+      "digest": "sha256:80f2bf9fe46c34b1aa341799e31da09ad7ee11cf6d3191b0538db08f68b715f3",
+      "size": 563
+    },
+    {
+      "id": 857243561,
+      "name": "16334193753.zip",
+      "digest": "sha256:a913678e9a8b641a0ff513ecefbc2010fed40c9ed10d8c37d4c42dd770b707c8",
+      "size": 799
+    },
+    {
+      "id": 857243587,
+      "name": "16334272011.json",
+      "digest": "sha256:1d44c18ab0cac74c835b100f48849373ecc43eee66f6a029ed9eed6e5d80cc82",
+      "size": 554
+    },
+    {
+      "id": 857243592,
+      "name": "16334272011.zip",
+      "digest": "sha256:5185ff13cfc940b67540d5a9d35322e4d8deb22ea8257cd281b63ff4ec035838",
+      "size": 997
+    },
+    {
+      "id": 857243591,
+      "name": "16335665195.json",
+      "digest": "sha256:49fe61e625314b36517fe51f14aa836f3cc5ea085a4c151a0fca51bf17a49ecf",
+      "size": 554
+    },
+    {
+      "id": 857243600,
+      "name": "16335665195.zip",
+      "digest": "sha256:2f9de18fb56cb94563a846ab59b67ccbcf8d3417b57940f329d1746f1c4312c8",
+      "size": 997
+    },
+    {
+      "id": 857243613,
+      "name": "archive-pin.json",
+      "digest": "sha256:3f72289a9603b0d85aeb882e027063f814492460b05e6ff58208d1ce7fff92aa",
+      "size": 2370
+    }
+  ]
+}
