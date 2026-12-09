@@ -1,0 +1,51 @@
+{
+  "id": "AIFC-FLOW-R1-ADVISORY",
+  "status": "EXPERIMENTAL_NON_NORMATIVE_NOT_ADMITTED",
+  "sources": [
+    {
+      "path": "data/FLOW.json",
+      "blob": "bdd37bc715078bdd78d71bfd78d3e0024ed773a9",
+      "repository": "Hawkar-usls/janus-meta-registry"
+    },
+    {
+      "path": "data/FLOW_R1_1.json",
+      "blob": "9f026d614af07d5d3bbd1c9cdc2daea692bb913d",
+      "repository": "Hawkar-usls/janus-meta-registry"
+    },
+    {
+      "path": "data/RANDOMNESS_PATH.json",
+      "blob": "95014334eb19b866fbac934fe36ba5e7b6a6c69a",
+      "repository": "Hawkar-usls/janus-meta-registry"
+    }
+  ],
+  "scope": "operational diagnostics before trial slot creation; frozen trial continuation only",
+  "forbidden": [
+    "target/candidate bytes or match feedback in policy",
+    "altering trial creation plan, multiplicity, entropy, e-process or verifier gates",
+    "omitting any initiated slot or terminal",
+    "claiming retrocausality from operational utility"
+  ],
+  "integration": "Caller integration and receipt authentication pending; no automated effect",
+  "exam": {
+    "status": "UNIT_TESTS_PENDING_CI__PROSPECTIVE_BENCH_PENDING",
+    "metrics": [
+      "verified operational success per cost",
+      "recovery latency",
+      "budget/stop violations",
+      "complete terminal ledger"
+    ],
+    "controls": [
+      "fixed",
+      "forecast",
+      "reactive",
+      "FLOW"
+    ],
+    "requirements": [
+      "external prespecified plan",
+      "same budgets",
+      "all failures retained",
+      "no holdout access"
+    ]
+  },
+  "scientific_claim": "UNCHANGED"
+}
