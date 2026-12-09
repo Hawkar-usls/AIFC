@@ -1,0 +1,65 @@
+{
+  "schema": "AIFC/prospective-archive-pin/v1",
+  "source_run": 48403332309,
+  "source_head": "e96fdb415230852bb1893c1e20d5f19e8f816634",
+  "authority_promotion": false,
+  "historical_artifacts_restored": 0,
+  "artifacts": [
+    {
+      "artifact_id": 16333941590,
+      "name": "sal-v12-prospective-a-48403332309",
+      "digest": "sha256:1f304f1b52eecb5d68bfefcf882feb474089c69a2ccc9defb15be84daca63dde",
+      "head_sha": "e96fdb415230852bb1893c1e20d5f19e8f816634",
+      "run_id": 48403332309,
+      "size_bytes": 884
+    },
+    {
+      "artifact_id": 16333788919,
+      "name": "sal-v12-prospective-b-48403332309",
+      "digest": "sha256:6258eadc671fa7ccb6e73f6d26c03a00967d1b1fa48ad8de0fe0ae6a4315e60d",
+      "head_sha": "e96fdb415230852bb1893c1e20d5f19e8f816634",
+      "run_id": 48403332309,
+      "size_bytes": 884
+    },
+    {
+      "artifact_id": 16333882009,
+      "name": "sal-v13-prospective-a-48403332309",
+      "digest": "sha256:bc6f53bf33f8028f99a6de1a6f533d0049f84dc4cbae5398d9123615120fd0a1",
+      "head_sha": "e96fdb415230852bb1893c1e20d5f19e8f816634",
+      "run_id": 48403332309,
+      "size_bytes": 1072
+    },
+    {
+      "artifact_id": 16332339941,
+      "name": "sal-v13-prospective-b-48403332309",
+      "digest": "sha256:18cce212f730bc925e5870453acf929261a72d5d17a0458e1515a703f3338ffd",
+      "head_sha": "e96fdb415230852bb1893c1e20d5f19e8f816634",
+      "run_id": 48403332309,
+      "size_bytes": 1072
+    },
+    {
+      "artifact_id": 16334272011,
+      "name": "sal-v14-prospective-a-48403332309",
+      "digest": "sha256:5185ff13cfc940b67540d5a9d35322e4d8deb22ea8257cd281b63ff4ec035838",
+      "head_sha": "e96fdb415230852bb1893c1e20d5f19e8f816634",
+      "run_id": 48403332309,
+      "size_bytes": 997
+    },
+    {
+      "artifact_id": 16335665195,
+      "name": "sal-v14-prospective-b-48403332309",
+      "digest": "sha256:2f9de18fb56cb94563a846ab59b67ccbcf8d3417b57940f329d1746f1c4312c8",
+      "head_sha": "e96fdb415230852bb1893c1e20d5f19e8f816634",
+      "run_id": 48403332309,
+      "size_bytes": 997
+    },
+    {
+      "artifact_id": 16334193753,
+      "name": "sal-v14-prospective-comparison-48403332309",
+      "digest": "sha256:a913678e9a8b641a0ff513ecefbc2010fed40c9ed10d8c37d4c42dd770b707c8",
+      "head_sha": "e96fdb415230852bb1893c1e20d5f19e8f816634",
+      "run_id": 48403332309,
+      "size_bytes": 799
+    }
+  ]
+}
