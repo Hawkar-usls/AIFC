@@ -1,0 +1,57 @@
+name: AIFC R1.3 export verified candidate evidence
+on:
+  push:
+    branches: [evidence/prospective-48403332309]
+    paths: ['.github/workflows/aifc-r13-candidate-export.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    if: github.ref == 'refs/heads/evidence/prospective-48403332309'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: aifc-r13-export-48405426641
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+      - name: Download exact original admission archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Hawkar-usls/AIFC/actions/runs/48405426641 > source-run.json
+          jq -e '.id==48405426641 and .head_sha=="3bcbf436da533e11632dbf6468599c7706de8e13" and .status=="completed" and .conclusion=="success"' source-run.json
+          gh api repos/Hawkar-usls/AIFC/actions/artifacts/16336415185 > source-artifact.json
+          jq -e '.id==16336415185 and .workflow_run.id==48405426641 and .digest=="sha256:c3ff94f3cffd422996a3a68f484727eb2d357963b97d045efaf117cd71d05ab8" and .expired==false' source-artifact.json
+          gh api repos/Hawkar-usls/AIFC/actions/artifacts/16336415185/zip > original.zip
+          echo 'c3ff94f3cffd422996a3a68f484727eb2d357963b97d045efaf117cd71d05ab8  original.zip' | sha256sum -c -
+      - name: Validate data-only receipt and publish append-only handoff
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,zipfile,pathlib,hashlib
+          p=pathlib.Path("conformance/distributed-causal-immunity/48405426641")
+          with zipfile.ZipFile("original.zip") as z:
+              if z.namelist()!=["candidate-admission.json"] or z.getinfo("candidate-admission.json").file_size>4096:
+                  raise SystemExit("ZIP_LAYOUT")
+              raw=z.read("candidate-admission.json")
+          x=json.loads(raw)
+          expected={"schema":"AIFC/causal-continuity-candidate/v1","source_run":48403332309,"source_head":"e96fdb415230852bb1893c1e20d5f19e8f816634","release_id":475819800,"release_pin_sha256":"sha256:"+hashlib.sha256(pathlib.Path("conformance/CAUSAL-CONTINUITY-RELEASE-PIN-48403332309.json").read_bytes()).hexdigest(),"verified_assets":15,"verified_original_zips":7,"reproduced_versions":3,"scope":"PROSPECTIVE_LOCAL_REPRODUCTION_ONLY","beacon":{"origin_binding":"VERIFIED_FROM_PINNED_ARCHIVE","external_witness":"PENDING"},"nimb":{"archive_replay":"PASS","storage":"GITHUB_DRAFT_RELEASE"},"anarchy":{"historical_evidence":"HOLD","authority_promotion":False},"ego":{"independent_review":"PENDING","gs_delta":0},"historical_artifacts_restored":0,"scientific_status":"HOLD"}
+          if x!=expected:raise SystemExit("RECEIPT_SCOPE")
+          p.mkdir(parents=True,exist_ok=False)
+          (p/"candidate-admission.json").write_bytes(raw)
+          (p/"original.zip").write_bytes(pathlib.Path("original.zip").read_bytes())
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add conformance/distributed-causal-immunity/48405426641
+          git commit -m 'AIFC R1.3: durable original candidate handoff, no authority'
+          git push origin HEAD:refs/heads/evidence/prospective-48403332309
+          echo ORIGINAL_CANDIDATE_HANDOFF_PUBLISHED
