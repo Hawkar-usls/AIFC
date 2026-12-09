@@ -1,0 +1,3 @@
+# R1.2 Causal continuity candidate admission
+
+Re-read the 15 pinned assets from GitHub release 475819800, without querying ephemeral Actions artifacts. Verify asset IDs, sizes and hashes; match the original pin and all origin manifests; validate ZIP member sets; replay comparison semantics from six reports; reject mutation and absence using actual archive copies. No new claim of historical live provenance or independent external witness. BEACON/NIMB/ANARCHY/EGO fields are a proposed versioned handoff contract, not proof of inter-organ delivery. The candidate receipt must not be used to admit historical authority. GS remains zero. The release is a draft, mutable and not independently published. No paid resources configured.
