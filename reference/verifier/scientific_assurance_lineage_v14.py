@@ -21,6 +21,7 @@ from typing import Any, Callable, Mapping
 import urllib.error
 import urllib.request
 
+from historical_evidence import require_metadata, require_bytes
 from canonical import CanonicalizationError, loads_strict
 from schema_runtime import RuntimeSchemaError, validate_protocol_object
 
@@ -383,14 +384,14 @@ def _verify_provenance_records(
             if not isinstance(expected, Mapping):
                 raise ScientificAssuranceLineageV14Error("AUTHORITY_RECEIPT_ARTIFACT_ROW_INVALID")
             artifact_id = int(expected["artifact_id"])
-            artifact = api_get(f"{base}/actions/artifacts/{artifact_id}")
+            artifact = require_metadata(api_get, f"{base}/actions/artifacts/{artifact_id}", artifact_id)
             run = artifact.get("workflow_run") or {}
             if artifact.get("id") != artifact_id or artifact.get("name") != expected.get("name"):
                 raise ScientificAssuranceLineageV14Error(f"AUTHORITY_RECEIPT_ARTIFACT_IDENTITY_REBINDING:{artifact_id}")
             if artifact.get("digest") != expected.get("digest") or artifact.get("expired") is not False or run.get("head_sha") != expected.get("head_sha"):
                 raise ScientificAssuranceLineageV14Error(f"AUTHORITY_RECEIPT_ARTIFACT_PROVENANCE_REJECTED:{artifact_id}")
             if artifact_bytes is not None:
-                raw = artifact_bytes(artifact_id)
+                raw = require_bytes(artifact_bytes, artifact_id)
                 digest = "sha256:" + hashlib.sha256(raw).hexdigest()
                 if digest != expected.get("digest"):
                     raise ScientificAssuranceLineageV14Error(f"AUTHORITY_RECEIPT_ARTIFACT_BYTES_REBINDING:{artifact_id}")
