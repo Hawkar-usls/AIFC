@@ -1,7 +1,7 @@
 name: AIFC durable temporal evidence
 on:
   workflow_run:
-    workflows: ['JANUS Conductor repository node', 'AIFC Verifier Environment Self-Audit v0.4']
+    workflows: ['JANUS Conductor repository node', 'AIFC Verifier Environment Self-Audit v0.4', 'AIFC SAL v1.2 Conformance', 'AIFC SAL v1.3 Root Closure', 'AIFC SAL v1.4 Lineage Activation', 'AIFC SAL v1.5 Authority Closure']
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -46,8 +46,18 @@ jobs:
           assert run["status"]=="completed" and run["head_branch"]=="main"
           assert run["head_repository"]["full_name"]==repo and run["repository"]["full_name"]==repo
           names={"JANUS Conductor repository node":r"conductor-node-r23-"+rid+r"-[0-9]+",
-                 "AIFC Verifier Environment Self-Audit v0.4":r"verifier-a-v04-(?:ci-attestation|platform-receipt)-"+rid}
+                 "AIFC Verifier Environment Self-Audit v0.4":r"verifier-a-v04-(?:ci-attestation|platform-receipt)-"+rid,
+                 "AIFC SAL v1.2 Conformance":r"sal-v12-conformance-"+rid,
+                 "AIFC SAL v1.3 Root Closure":r"sal-v13-root-closure-"+rid,
+                 "AIFC SAL v1.4 Lineage Activation":r"sal-v14-lineage-activation-"+rid,
+                 "AIFC SAL v1.5 Authority Closure":r"sal-v15-authority-closure-"+rid}
           assert run["name"] in names
+          paths={"AIFC Verifier Environment Self-Audit v0.4":".github/workflows/verifier-self-audit-v03.yml",
+                 "AIFC SAL v1.2 Conformance":".github/workflows/sal-conformance-v12.yml",
+                 "AIFC SAL v1.3 Root Closure":".github/workflows/sal-root-closure-v13.yml",
+                 "AIFC SAL v1.4 Lineage Activation":".github/workflows/sal-lineage-activation-v14.yml",
+                 "AIFC SAL v1.5 Authority Closure":".github/workflows/sal-authority-closure-v15.yml"}
+          if run["name"] in paths: assert run["path"]==paths[run["name"]]
           items=get(f"{base}/runs/{rid}/artifacts?per_page=100")
           assert items["total_count"]<=100
           out=Path(os.environ["RUNNER_TEMP"])/"aifc-evidence"/rid/str(run["run_attempt"])
@@ -80,6 +90,8 @@ jobs:
               records.append(rec)
           report={"schema":"janus.aifc.durable_evidence.v1","repository":repo,"run_id":run["id"],
              "run_attempt":run["run_attempt"],"source_sha":run["head_sha"],"workflow":run["name"],
+             "workflow_id":run["workflow_id"],"workflow_path":run["path"],"event":run["event"],
+             "expected_artifact_status":"OBSERVED" if records else "HOLD_NO_MATCHING_ARTIFACT",
              "run_created_at":run["created_at"],"run_updated_at":run["updated_at"],
              "conclusion":run["conclusion"],"artifacts":records,
              "artifact_attempt_attribution":"RUN_LEVEL_ONLY","historical_replay_restored":False,
