@@ -1,0 +1,1 @@
+{"experiment_id":"exp-1","external_publication_root_required":true,"frozen_before_first_created":true,"maximum_publication_delay_policy_hash":null,"policy_id":"pub-1","publish_aborts_and_invalidations":true,"publish_every_certified_created_slot":true,"publish_ledger_continuity_proof":true,"publish_terminal_state_for_every_slot":true,"schema":"AIFC/publication-policy/v1"}

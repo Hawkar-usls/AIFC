@@ -1,0 +1,1 @@
+{"candidate_generation_before_created_forbidden":true,"declared_trial_count":1,"experiment_id":"exp-1","frozen_before_first_created":true,"method":"PREALLOCATED_SLOTS","policy_id":"tcp-1","schedule_or_trigger_spec_hash":null,"schema":"AIFC/trial-creation-policy/v1","silent_slot_deletion_forbidden":true,"slot_index_rule":"CONTIGUOUS_ONE_BASED"}
