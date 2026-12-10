@@ -1,0 +1,274 @@
+name: AIFC R1.7 prospective metabolic homeostasis
+on:
+  push:
+    branches: [research/aifc-r17-prospective-metabolic-homeostasis]
+    paths: ['tools/prospective_metabolic_homeostasis_r17.py', '.github/workflows/aifc-prospective-metabolic-homeostasis-r17.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aifc-r17-prospective
+  cancel-in-progress: false
+jobs:
+  freeze:
+    if: github.repository == 'Hawkar-usls/AIFC' && github.ref == 'refs/heads/research/aifc-r17-prospective-metabolic-homeostasis' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 26787209bf1a717c9e4ccd1d086b1f65364d55bd
+          path: organs
+          sparse-checkout: |
+            tools
+            protocol
+            janus_model
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 500c938dcb5a78aebebea5f7264dbdc9488c48d4
+          path: wave
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 078844f55ab093ed26708e9fb4713d2fd0492d87
+          path: rowan
+          sparse-checkout: tools/scavenger_r21_atlas.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/-Terminal-for-Janus
+          ref: c6174ee45e6d113aca3b413c661047738ffdfa79
+          path: autodidact
+          sparse-checkout: tools/janus_autodidact_method_memory.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 0c774fa8ae44a30790f15df900ff7ccd9fb78f21
+          path: ego
+          sparse-checkout: research/ego
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/AIFC
+          ref: 3841c6ad740494bb045f6a1719114719c3f5b45b
+          path: snap
+          sparse-checkout: tools/snap_r3_bound.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.13'
+      - run: python -m pip install --disable-pip-version-check numpy==2.2.6
+      - name: Fetch exact AGAPE source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir agape
+          gh api 'repos/Hawkar-usls/Janus-AGAPE/contents/agape_r1.py?ref=742ac4e1c415ff6c616fdba026b7e14e3c307db70fc30242c62c1d58af9ad472' > agape-source.json
+          python - <<'PY'
+          import hashlib,base64,json,pathlib
+          j=json.loads(pathlib.Path("agape-source.json").read_bytes());raw=base64.b64decode(j["content"])
+          assert hashlib.sha256(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==j["sha"]=="581f03475ba3c617cac257532ce40684ebfd6fa68a8a0740e4c632992cc48d8d"
+          pathlib.Path("agape/agape_r1.py").write_bytes(raw)
+          PY
+      - name: Freeze predictions and bounded allocation from past observations only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Hawkar-usls/AIFC/contents/conformance/r15-epistemic/48564440473/1/pre/weights.json?ref=evidence/aifc-r13-recovery-ledger' > weights.json
+          python tools/prospective_metabolic_homeostasis_r17.py freeze weights.json pre
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r17-freeze-${{ github.run_attempt }}
+          path: pre/*.json
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: freeze
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: evidence/aifc-r13-recovery-ledger
+      - uses: actions/download-artifact@v4
+        with:
+          name: r17-freeze-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r17
+      - name: Publish exact precommit before resolver can start
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,json,hashlib,pathlib,shutil
+          s=pathlib.Path(os.environ["RUNNER_TEMP"])/"r17"; f=json.loads((s/"freeze.json").read_bytes())
+          assert f["run"]==os.environ["GITHUB_RUN_ID"] and f["attempt"]==os.environ["GITHUB_RUN_ATTEMPT"] and f["head"]==os.environ["GITHUB_SHA"]
+          assert f["science"]=="HOLD" and f["paid_calls"]==f["gs_delta"]==0
+          assert set(p.name for p in s.iterdir())=={"freeze.json","history.json","forecasts.json"}
+          assert all(hashlib.sha256((s/k).read_bytes()).hexdigest()==h for k,h in f["files"].items())
+          d=pathlib.Path("conformance/r17-prospective")/f["run"]/f["attempt"]/"pre"
+          d.mkdir(parents=True,exist_ok=False)
+          for p in s.iterdir():shutil.copyfile(p,d/p.name)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add conformance/r17-prospective/
+          git commit -m "AIFC R1.7 PRECOMMIT $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          git push origin HEAD:refs/heads/evidence/aifc-r13-recovery-ledger
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/evidence/aifc-r13-recovery-ledger | cut -f1)"
+          echo R17_PRECOMMIT_PUBLISHED
+  resolve:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 26787209bf1a717c9e4ccd1d086b1f65364d55bd
+          path: organs
+          sparse-checkout: |
+            tools
+            protocol
+            janus_model
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 500c938dcb5a78aebebea5f7264dbdc9488c48d4
+          path: wave
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 078844f55ab093ed26708e9fb4713d2fd0492d87
+          path: rowan
+          sparse-checkout: tools/scavenger_r21_atlas.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/-Terminal-for-Janus
+          ref: c6174ee45e6d113aca3b413c661047738ffdfa79
+          path: autodidact
+          sparse-checkout: tools/janus_autodidact_method_memory.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 0c774fa8ae44a30790f15df900ff7ccd9fb78f21
+          path: ego
+          sparse-checkout: research/ego
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/AIFC
+          ref: 3841c6ad740494bb045f6a1719114719c3f5b45b
+          path: snap
+          sparse-checkout: tools/snap_r3_bound.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.13'
+      - run: python -m pip install --disable-pip-version-check numpy==2.2.6
+      - name: Fetch exact AGAPE source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir agape
+          gh api 'repos/Hawkar-usls/Janus-AGAPE/contents/agape_r1.py?ref=742ac4e1c415ff6c616fdba026b7e14e3c307db70fc30242c62c1d58af9ad472' > agape-source.json
+          python - <<'PY'
+          import hashlib,base64,json,pathlib
+          j=json.loads(pathlib.Path("agape-source.json").read_bytes());raw=base64.b64decode(j["content"])
+          assert hashlib.sha256(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==j["sha"]=="581f03475ba3c617cac257532ce40684ebfd6fa68a8a0740e4c632992cc48d8d"
+          pathlib.Path("agape/agape_r1.py").write_bytes(raw)
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: r17-freeze-${{ github.run_attempt }}
+          path: pre
+      - name: Verify precommit remote bytes before observing new runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for f in freeze.json history.json forecasts.json; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/Hawkar-usls/AIFC/contents/conformance/r17-prospective/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT/pre/$f?ref=evidence/aifc-r13-recovery-ledger" > remote.json
+            cmp remote.json "pre/$f"
+          done
+      - name: Resolve only first new main runs; preserve missing observations and invoke EGO SNAP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/prospective_metabolic_homeostasis_r17.py resolve pre result
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r17-result-${{ github.run_attempt }}
+          path: result/*.json
+          if-no-files-found: error
+          retention-days: 7
+  preserve:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: evidence/aifc-r13-recovery-ledger
+      - uses: actions/download-artifact@v4
+        with:
+          name: r17-result-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r17
+      - name: Append outcome evidence, never replace precommit
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,json,hashlib,pathlib,shutil
+          s=pathlib.Path(os.environ["RUNNER_TEMP"])/"r17"; e=json.loads((s/"exam.json").read_bytes())
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert e["run"]==os.environ["GITHUB_RUN_ID"] and e["attempt"]==os.environ["GITHUB_RUN_ATTEMPT"] and e["head"]==os.environ["GITHUB_SHA"]
+          assert e["science"]=="HOLD" and e["paid_calls"]==e["gs_delta"]==0 and e["production_admitted"] is False
+          assert e["ego"]["authority"] is False and e["external_snap_quorum"]=="PENDING"
+          assert e["metrics_sha256"]==sha(s/"metrics.json")
+          assert set(p.name for p in s.iterdir())=={"exam.json","metrics.json","outcomes.json","autodidact.json"}
+          d=pathlib.Path("conformance/r17-prospective")/e["run"]/e["attempt"]
+          assert e["freeze_sha256"]==sha(d/"pre/freeze.json")
+          target=d/"result";target.mkdir(exist_ok=False)
+          for p in s.iterdir():shutil.copyfile(p,target/p.name)
+          (target/"manifest.json").write_text(json.dumps({p.name:sha(p) for p in s.iterdir()},sort_keys=True)+"\n")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add conformance/r17-prospective/
+          git commit -m "AIFC R1.7 prospective outcome $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          git push origin HEAD:refs/heads/evidence/aifc-r13-recovery-ledger
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/evidence/aifc-r13-recovery-ledger | cut -f1)"
+          echo R17_DURABLE_OUTCOMES_CONFIRMED
