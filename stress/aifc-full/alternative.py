@@ -68,7 +68,7 @@ def solve(r):
         if k=="entropy":return entropy(x)
         if k=="eprocess":return eprocess(x)
         if k=="chain":
-            return {"ok":ledger(x["ledger"]) and graph(x["dag"])=={"ok":True,"separated":True} and entropy(x["entropy"])["ok"] and eprocess(x["eprocess"])["ok"],"admission":False}
+            return {"ok":ledger(x["ledger"]) and bytes.fromhex(x["ledger"]["events"][-1]["payload"])==canon({k:sha(canon(x[k])) for k in ("dag","entropy","eprocess")}) and graph(x["dag"])=={"ok":True,"separated":True} and entropy(x["entropy"])["ok"] and eprocess(x["eprocess"])["ok"],"admission":False}
         raise RuntimeError(k)
     except (ValueError,TypeError,KeyError,ZeroDivisionError,OverflowError):return {"ok":False}
 if __name__=="__main__":
