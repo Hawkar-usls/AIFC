@@ -48,8 +48,8 @@ def resolve(prior,cut):
     j=[x for x in jobs.get("jobs",[]) if x["name"]=="publish" and x.get("conclusion")=="success"]
     if len(j)!=1:return [],[],"PREVIOUS_PUBLICATION_UNKNOWN"
     start=dt(j[0]["completed_at"]);require(start>=dt(p["cutoff"]),"TIME")
-    end=min(cut,start+timedelta(hours=6))
-    if end<=start:return [],[],"WINDOW_NOT_OPEN"
+    end=start+timedelta(hours=p.get("horizon_hours",6))
+    if cut<end:return [],[],"WINDOW_NOT_OPEN"
     outcomes=[];resolved=[]
     for repo in REPOS:
         targets=[x for x in p["forecasts"] if x["repo"]==repo]
@@ -64,20 +64,25 @@ def resolve(prior,cut):
             record={"forecast":f,"observed":r,"y":y,"status":"RESOLVED" if y is not None else "UNKNOWN","window_start":iso(start),"window_end":iso(end),"coverage_complete":complete}
             outcomes.append(record)
             if y is not None:resolved.append(record)
-    return outcomes,resolved,"WINDOW_CLOSED" if cut>=start+timedelta(hours=6) else "BOUNDED_EARLY_WINDOW"
+    return outcomes,resolved,"WINDOW_CLOSED"
 def run(prior_path,out):
     out.mkdir(parents=True,exist_ok=False);cut=now()
     prior=read(prior_path) if prior_path.exists() else None
     outcomes,resolved,resolution=resolve(prior,cut)
+    if prior is not None and resolution in ("WINDOW_NOT_OPEN","PREVIOUS_PUBLICATION_UNKNOWN"):
+        write(out/"deferred.json",{"status":resolution,"prior_sha256":sha(prior_path.read_bytes()),"prior_run":prior["run"],"cutoff":iso(cut),"advanced":False})
+        print("R20_HOLD_PREVIOUS_WINDOW",resolution)
+        return
     prev_seen=set(prior.get("seen_event_ids",[])) if prior else set()
     fresh=[]
     for z in resolved:
         k=z["forecast"]["repo"]+":"+str(z["observed"]["id"])
         if k not in prev_seen:prev_seen.add(k);fresh.append(z)
-    metrics={"resolved":len(resolved),"new_unique":len(fresh),"unknown":len(outcomes)-len(resolved),"paired":len(fresh)}
+    metrics={"resolved":len(resolved),"new_unique":len(fresh),"unknown":len(outcomes)-len(resolved),"paired":len(fresh),"comparison_scope":prior.get("comparison_scope","LEGACY_MIXED_ESTIMATORS") if prior else None}
     if fresh:
         for k in ("baseline","acquired"):metrics[k+"_brier"]=sum((r["forecast"][k]-r["y"])**2 for r in fresh)/len(fresh)
         metrics["paired_gain"]=metrics["baseline_brier"]-metrics["acquired_brier"]
+        metrics["eligible_for_knowledge_utility_learning"]=metrics["comparison_scope"]=="MATCHED_BETA_ESTIMATOR"
     plan=request_plan("member:causal_witness","evaluation","aifc-r20-"+os.environ["GITHUB_RUN_ID"])
     require(check(plan)["paid_budget"]==0 and plan["execution_authority"] is False,"KEY")
     hist=[];candidates=[]
@@ -127,13 +132,14 @@ def run(prior_path,out):
             start=cpu();d=get_runs(c["repo"],f"/actions/workflows/{c['workflow_id']}/runs?branch=main&per_page=100")
             cost=max(0,cpu()-start)
             rows=sorted([row(r) for r in d["workflow_runs"] if valid(r,cut) and r["workflow_id"]==c["workflow_id"]],key=lambda r:(r["updated_at"],r["id"])) if d else []
-            initial={r["id"] for r in hist if r["repo"]==c["repo"] and r["workflow_id"]==c["workflow_id"]}
+            initial={r["id"]:r for r in hist if r["repo"]==c["repo"] and r["workflow_id"]==c["workflow_id"]}
             new=[r for r in rows if r["id"] not in initial]
+            merged={**initial,**{r["id"]:r for r in new}}
             # Both arms predict identical future event. Additional evidence must be genuinely new.
-            acquired=(sum(TERMINAL[r["conclusion"]] for r in rows)+1)/(len(rows)+2) if new else c["baseline"]
+            acquired=(sum(TERMINAL[r["conclusion"]] for r in merged.values())+1)/(len(merged)+2) if new else c["prior"]
             z={"question":c,"observed_new_history":len(new),"source_rows":rows,"cpu_ns":cost,"status":"OBSERVED" if new else "UNKNOWN_OR_NO_NEW_HISTORY"}
             wave.append(z);acquisitions.append(z)
-            if new:forecasts.append({"repo":c["repo"],"workflow_id":c["workflow_id"],"baseline":c["baseline"],"acquired":acquired,"question_sha256":sha(canonical(c)),"new_history":len(new),"acquisition_cpu_ns":cost})
+            if new:forecasts.append({"repo":c["repo"],"workflow_id":c["workflow_id"],"baseline":c["prior"],"persistence_control":c["baseline"],"acquired":acquired,"question_sha256":sha(canonical(c)),"new_history":len(new),"acquisition_cpu_ns":cost})
         elapsed=time.perf_counter_ns()-st
         known=all(z["status"]=="OBSERVED" for z in wave)
         feedback.append({"epoch":epoch,"size":size,"cost":max(size,math.ceil(elapsed/1000)),"useful":len(wave) if known else None,"status":"FINALIZED" if known else "UNKNOWN","receipt_sha256":sha(canonical(wave))})
@@ -141,7 +147,7 @@ def run(prior_path,out):
     scale=read(ROOT/"fundamentum/research_targets/FUNDAMENTUM_EVIDENCE_STRENGTH_SCALE_V1.json")
     require(scale["schema"]=="janus.fundamentum.evidence_strength_scale.v1" and scale["evidence_strength_levels"][0]["level"]=="ES0","FUNDAMENTUM")
     write(out/"outcomes.json",outcomes);write(out/"acquisitions.json",acquisitions);write(out/"triage.json",triage)
-    report={"schema":"janus.aifc.r20.cycle.v1","run":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"],"head":os.environ["GITHUB_SHA"],"cutoff":iso(cut),"previous_sha256":sha(prior_path.read_bytes()) if prior else None,"resolution":resolution,"metrics":metrics,"seen_event_ids":sorted(prev_seen),"forecasts":forecasts,"questions":len(queue),"acquired":sum(x["status"]=="OBSERVED" for x in acquisitions),"quota_used":pos,"flow_feedback":feedback,"aura_ingest":ing,"fundamentum":{"source_sha256":sha((ROOT/"fundamentum/research_targets/FUNDAMENTUM_EVIDENCE_STRENGTH_SCALE_V1.json").read_bytes()),"theorem_ceiling":"ES0","novelty":"N0"},"key":plan,"science":"HOLD","gs_delta":0,"paid_calls":0,"production_admitted":False,"scope":"SAME_PLATFORM_BOUNDED_PAIRED_PROSPECTIVE"}
+    report={"schema":"janus.aifc.r20.cycle.v1","run":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"],"head":os.environ["GITHUB_SHA"],"cutoff":iso(cut),"horizon_hours":5,"comparison_scope":"MATCHED_BETA_ESTIMATOR","previous_sha256":sha(prior_path.read_bytes()) if prior else None,"resolution":resolution,"metrics":metrics,"seen_event_ids":sorted(prev_seen),"forecasts":forecasts,"questions":len(queue),"acquired":sum(x["status"]=="OBSERVED" for x in acquisitions),"quota_used":pos,"flow_feedback":feedback,"aura_ingest":ing,"fundamentum":{"source_sha256":sha((ROOT/"fundamentum/research_targets/FUNDAMENTUM_EVIDENCE_STRENGTH_SCALE_V1.json").read_bytes()),"theorem_ceiling":"ES0","novelty":"N0"},"key":plan,"science":"HOLD","gs_delta":0,"paid_calls":0,"production_admitted":False,"scope":"SAME_PLATFORM_BOUNDED_PAIRED_PROSPECTIVE"}
     write(out/"metrics.json",report)
     event={"source":{"repository":"Hawkar-usls/AIFC","commit":report["head"],"path":"metrics.json","blob":memory.gitblob((out/"metrics.json").read_bytes())},"run":report["run"],"scope":"R20_PROSPECTIVE_GAP_UTILITY","method":"AKINATOR_AURA_BEETLE_FUNDAMENTUM","skill":"knowledge_acquisition","model_family":"FROZEN_STATISTICAL_BASELINES","parent":None,"candidate":None,"measurements":metrics,"cost":memory.costs(cpu_seconds=sum(z["cpu_ns"] for z in acquisitions)/1e9),"decision":"HOLD","decision_reason":"no independent attestation or sufficient prospective paired outcomes"}
     j,added=memory.append([],event);require(added and memory.verify_chain(j)==j[-1]["event_sha256"],"AUTODIDACT")
