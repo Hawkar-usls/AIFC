@@ -1,0 +1,160 @@
+name: AIFC R2.0 autonomous epistemic curiosity
+on:
+  push:
+    branches: [main, research/aifc-r20-autonomous-curiosity]
+    paths: ['tools/autonomous_epistemic_curiosity_r20.py', '.github/workflows/aifc-autonomous-epistemic-curiosity-r20.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aifc-r20-curiosity-ledger
+  cancel-in-progress: false
+jobs:
+  research:
+    if: github.repository == 'Hawkar-usls/AIFC' && github.event.repository.private == false && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/research/aifc-r20-autonomous-curiosity')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 26787209bf1a717c9e4ccd1d086b1f65364d55bd
+          path: organs
+          sparse-checkout: |
+            tools
+            protocol
+            janus_model
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 500c938dcb5a78aebebea5f7264dbdc9488c48d4
+          path: wave
+          sparse-checkout: |
+            tools/flow_i0_wave.py
+            tools/i0_measurement_adapter.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 078844f55ab093ed26708e9fb4713d2fd0492d87
+          path: rowan
+          sparse-checkout: |
+            tools/scavenger_r21_atlas.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/aura-oracle-tg
+          ref: 1477f3a72c0a26c2cfce846b81dc70d597e8620c
+          path: aura
+          sparse-checkout: |
+            tools/aura_semantic_predictive_core_v2.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 538814de4d62b1176180c949f51573689b439e05
+          path: akinator
+          sparse-checkout: |
+            research/ego/causal_inquiry_fixture.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 98b84120db1078e1642d9003c362c6ae86b8c34d
+          path: beetle
+          sparse-checkout: |
+            tools/beetle_runtime_consumer.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Fundamentum
+          ref: 7333daf2dd1587b118e9b61014e4a804452148a8
+          path: fundamentum
+          sparse-checkout: |
+            research_targets/FUNDAMENTUM_EVIDENCE_STRENGTH_SCALE_V1.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/-Terminal-for-Janus
+          ref: c6174ee45e6d113aca3b413c661047738ffdfa79
+          path: autodidact
+          sparse-checkout: |
+            tools/janus_autodidact_method_memory.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Read durable previous cycle without write permission
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin refs/heads/evidence/aifc-r20-curiosity-ledger
+          if git cat-file -e FETCH_HEAD:conformance/r20-curiosity/LATEST.json 2>/dev/null; then
+            git show FETCH_HEAD:conformance/r20-curiosity/LATEST.json > prior.json
+            archive=$(python3 -c 'import json; j=json.load(open("prior.json")); assert j["run"].isdigit() and j["attempt"].isdigit(); print(j["run"]+"/"+j["attempt"])')
+            git show "FETCH_HEAD:conformance/r20-curiosity/$archive/cycle.json" > archived.json
+            cmp prior.json archived.json
+          fi
+      - name: Resolve old forecast, investigate new gaps and freeze next predictions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: ${{ github.workspace }}/organs
+        run: python3 tools/autonomous_epistemic_curiosity_r20.py prior.json result
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r20-cycle-${{ github.run_attempt }}
+          path: result/*.json
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: research
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: evidence/aifc-r20-curiosity-ledger
+      - uses: actions/download-artifact@v4
+        with:
+          name: r20-cycle-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r20
+      - name: Append exact cycle and atomically advance pointer
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,json,hashlib,pathlib,shutil
+          s=pathlib.Path(os.environ["RUNNER_TEMP"])/"r20";e=json.loads((s/"cycle.json").read_bytes())
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert e["run"]==os.environ["GITHUB_RUN_ID"] and e["attempt"]==os.environ["GITHUB_RUN_ATTEMPT"] and e["head"]==os.environ["GITHUB_SHA"]
+          assert e["science"]=="HOLD" and e["paid_calls"]==e["gs_delta"]==0 and e["production_admitted"] is False and e["quota_used"]<=8
+          assert set(p.name for p in s.iterdir())==set(e["files"])|{"cycle.json"}
+          assert all(sha(s/k)==v for k,v in e["files"].items())
+          assert all(p.is_file() and not p.is_symlink() for p in s.iterdir()) and sum(p.stat().st_size for p in s.iterdir())<8000000
+          base=pathlib.Path("conformance/r20-curiosity");latest=base/"LATEST.json"
+          assert e["previous_sha256"]==(sha(latest) if latest.exists() else None)
+          d=base/e["run"]/e["attempt"];d.mkdir(parents=True,exist_ok=False)
+          for p in s.iterdir():shutil.copyfile(p,d/p.name)
+          shutil.copyfile(s/"cycle.json",latest)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add conformance/r20-curiosity/
+          git commit -m "AIFC R2.0 durable curiosity cycle $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          git push origin HEAD:refs/heads/evidence/aifc-r20-curiosity-ledger
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/evidence/aifc-r20-curiosity-ledger | cut -f1)"
+          echo R20_DURABLE_CYCLE_CONFIRMED
