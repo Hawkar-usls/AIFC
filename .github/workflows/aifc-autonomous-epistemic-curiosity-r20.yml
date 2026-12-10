@@ -17,6 +17,8 @@ jobs:
     if: github.repository == 'Hawkar-usls/AIFC' && github.event.repository.private == false && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/research/aifc-r20-autonomous-curiosity')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    outputs:
+      advance: ${{ steps.cycle.outputs.advance }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -109,10 +111,20 @@ jobs:
             cmp prior.json archived.json
           fi
       - name: Resolve old forecast, investigate new gaps and freeze next predictions
+        id: cycle
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONPATH: ${{ github.workspace }}/organs
-        run: python3 tools/autonomous_epistemic_curiosity_r20.py prior.json result
+        run: |
+          set -euo pipefail
+          python3 tools/autonomous_epistemic_curiosity_r20.py prior.json result
+          if test -f result/cycle.json; then
+            test ! -f result/deferred.json
+            echo 'advance=true' >> "$GITHUB_OUTPUT"
+          else
+            test -f result/deferred.json
+            echo 'advance=false' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: r20-cycle-${{ github.run_attempt }}
@@ -121,6 +133,7 @@ jobs:
           retention-days: 7
   publish:
     needs: research
+    if: needs.research.outputs.advance == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
