@@ -1,0 +1,119 @@
+name: AIFC R1.3 independent causal recovery
+on:
+  push:
+    branches: [research/aifc-r13-independent-recovery]
+    paths: ['tools/independent_causal_recovery_r13.py', '.github/workflows/aifc-independent-causal-recovery-r13.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aifc-r13-recovery
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.repository == 'Hawkar-usls/AIFC' && github.ref == 'refs/heads/research/aifc-r13-independent-recovery' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 26787209bf1a717c9e4ccd1d086b1f65364d55bd
+          path: organs
+          sparse-checkout: |
+            tools
+            protocol
+            janus_model
+          persist-credentials: false
+      - name: Execute original organ routines and probe historical evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/independent_causal_recovery_r13.py collect recovery
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: aifc-r13-recovery-${{ github.run_attempt }}
+          path: recovery/
+          if-no-files-found: error
+          retention-days: 7
+  verify:
+    needs: collect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 26787209bf1a717c9e4ccd1d086b1f65364d55bd
+          path: organs
+          sparse-checkout: |
+            tools
+            protocol
+            janus_model
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: aifc-r13-recovery-${{ github.run_attempt }}
+          path: recovery
+      - name: Replay on a distinct runner and reject corrupted or promoted evidence
+        run: python3 tools/independent_causal_recovery_r13.py verify recovery/recovery.json exam
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: aifc-r13-exam-${{ github.run_attempt }}
+          path: exam/
+          if-no-files-found: error
+          retention-days: 7
+  preserve:
+    needs: verify
+    if: github.repository == 'Hawkar-usls/AIFC' && github.ref == 'refs/heads/research/aifc-r13-independent-recovery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: evidence/aifc-r13-recovery-ledger
+      - uses: actions/download-artifact@v4
+        with:
+          name: aifc-r13-recovery-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r13-recovery
+      - uses: actions/download-artifact@v4
+        with:
+          name: aifc-r13-exam-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r13-exam
+      - name: Append verified same-run evidence to isolated Git ledger
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,json,hashlib,pathlib,shutil
+          t=pathlib.Path(os.environ["RUNNER_TEMP"])
+          a=t/"r13-recovery/recovery.json"; b=t/"r13-exam/exam.json"
+          def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert all(p.is_file() and not p.is_symlink() and p.stat().st_size<1000000 for p in (a,b))
+          r=json.loads(a.read_bytes()); e=json.loads(b.read_bytes())
+          assert r["run"]==e["run"]==os.environ["GITHUB_RUN_ID"]
+          assert r["attempt"]==e["attempt"]==os.environ["GITHUB_RUN_ATTEMPT"]
+          assert r["head"]==e["head"]==os.environ["GITHUB_SHA"]
+          assert e["input_sha256"]==digest(a) and e["local_replay"]=="PASS"
+          assert r["scientific_status"]==e["scientific_status"]=="HOLD"
+          assert r["authority_promotion"] is False and r["paid_calls"]==0 and r["gs_delta"]==e["gs_delta"]==0
+          out=pathlib.Path("conformance/r13-recovery")/r["run"]/r["attempt"]
+          out.mkdir(parents=True,exist_ok=False)
+          shutil.copyfile(a,out/"recovery.json"); shutil.copyfile(b,out/"exam.json")
+          (out/"manifest.json").write_text(json.dumps({"recovery.json":digest(a),"exam.json":digest(b)},sort_keys=True)+"\n")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add conformance/r13-recovery/
+          git commit -m "AIFC R1.3 retain run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT; science HOLD"
+          git push origin HEAD:refs/heads/evidence/aifc-r13-recovery-ledger
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/evidence/aifc-r13-recovery-ledger | cut -f1)"
+          echo R13_DURABLE_RECEIPT_CONFIRMED
