@@ -1,0 +1,133 @@
+{
+  "attempt": "1",
+  "authority_promotion": false,
+  "candidate_budget": 200,
+  "candidate_bytes_tested": 1,
+  "exact_original_byte_candidates": {},
+  "expected_artifacts": 9,
+  "gs_delta": 0,
+  "head": "5752712b91d7aae3616166696c3ee7ad38d941b6",
+  "historical_live_gate": "HOLD",
+  "independent_custody": false,
+  "live_metadata": [
+    {
+      "artifact_id": 9011542150,
+      "metadata_digest_matches": null,
+      "metadata_status": "HTTP_OR_TRANSPORT_UNAVAILABLE"
+    },
+    {
+      "artifact_id": 9011548464,
+      "metadata_digest_matches": null,
+      "metadata_status": "HTTP_OR_TRANSPORT_UNAVAILABLE"
+    },
+    {
+      "artifact_id": 9011541276,
+      "metadata_digest_matches": null,
+      "metadata_status": "HTTP_OR_TRANSPORT_UNAVAILABLE"
+    },
+    {
+      "artifact_id": 9012409581,
+      "metadata_digest_matches": null,
+      "metadata_status": "HTTP_OR_TRANSPORT_UNAVAILABLE"
+    },
+    {
+      "artifact_id": 9012413383,
+      "metadata_digest_matches": null,
+      "metadata_status": "HTTP_OR_TRANSPORT_UNAVAILABLE"
+    },
+    {
+      "artifact_id": 9012408634,
+      "metadata_digest_matches": null,
+      "metadata_status": "HTTP_OR_TRANSPORT_UNAVAILABLE"
+    },
+    {
+      "artifact_id": 9013357830,
+      "metadata_digest_matches": null,
+      "metadata_status": "HTTP_OR_TRANSPORT_UNAVAILABLE"
+    },
+    {
+      "artifact_id": 9013364432,
+      "metadata_digest_matches": null,
+      "metadata_status": "HTTP_OR_TRANSPORT_UNAVAILABLE"
+    },
+    {
+      "artifact_id": 9013358172,
+      "metadata_digest_matches": null,
+      "metadata_status": "HTTP_OR_TRANSPORT_UNAVAILABLE"
+    }
+  ],
+  "paid_calls": 0,
+  "pin_file_sha256": "e7ad7e7e663bd3273edf0a1acb7367dc95cbcc9211ae1bae5c0a5796d4f1aa3b",
+  "run": "48570729813",
+  "sal_v14_local": {
+    "activated_artifact_ids": [
+      "AIFC-INHERITED-GATE-OBLIGATION-HASH-V1-IMPLEMENTATION-BINDING-V1",
+      "AIFC-RELEASE-GATE-v1.0.10-draft",
+      "AIFC-SCHEMA-IDENTITY-REGISTRY-V3"
+    ],
+    "authority_receipt_provenance": false,
+    "historical_root_commit_membership": true,
+    "lineage_transition_replay": true,
+    "predecessor_registry_id": "AIFC-NORMATIVE-ASSURANCE-ROOTS-V2",
+    "predecessor_root_registry_membership": true,
+    "successor_registry_candidate_id": "AIFC-NORMATIVE-ASSURANCE-ROOTS-V3",
+    "successor_registry_non_self_promotion": true
+  },
+  "sal_v15_local": {
+    "artifact_count": 9,
+    "authority_closed_finite_induction": false,
+    "historical_artifact_semantic_replay": false,
+    "historical_workflow_definition_identity": true,
+    "lineage_transition_profile_authority_anchor": false,
+    "provenance_receipt_content_binding": true,
+    "receipt_count": 3,
+    "successor_registry_exact_delta": true,
+    "workflow_count": 15
+  },
+  "schema": "AIFC/original-evidence-custody-audit/v1",
+  "scientific_status": "HOLD",
+  "search_scopes": [
+    {
+      "branch_tag_refs": 124,
+      "distinct_tip_trees": 62,
+      "repository": "Hawkar-usls/AIFC",
+      "scope": "TIP_TREES_NOT_ALL_HISTORICAL_COMMITS",
+      "zip_candidates": 1
+    },
+    {
+      "ref": "main",
+      "repository": "Hawkar-usls/janus-meta-registry",
+      "tree_truncated": false,
+      "zip_candidates": 0
+    },
+    {
+      "ref": "aifc/temporal-continuity-20261209",
+      "repository": "Hawkar-usls/janus-meta-registry",
+      "tree_truncated": false,
+      "zip_candidates": 0
+    },
+    {
+      "matching_assets": 0,
+      "page_cap": 4,
+      "release_pages": 1,
+      "repository": "Hawkar-usls/AIFC"
+    },
+    {
+      "matching_assets": 0,
+      "page_cap": 4,
+      "release_pages": 1,
+      "repository": "Hawkar-usls/janus-meta-registry"
+    }
+  ],
+  "unresolved_ids": [
+    9011541276,
+    9011542150,
+    9011548464,
+    9012408634,
+    9012409581,
+    9012413383,
+    9013357830,
+    9013358172,
+    9013364432
+  ]
+}
