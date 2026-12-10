@@ -6,7 +6,8 @@
     "https://github.com/Hawkar-usls/AIFC/issues/96",
     "https://github.com/Hawkar-usls/AIFC/pull/94",
     "https://github.com/Hawkar-usls/Janus-Demiurge/issues/1139",
-    "https://github.com/Hawkar-usls/Janus-Demiurge/issues/1117"
+    "https://github.com/Hawkar-usls/Janus-Demiurge/issues/1117",
+    "https://github.com/Hawkar-usls/Janus-Demiurge/issues/1151"
   ],
   "candidate": {
     "repository": "Hawkar-usls/AIFC",
@@ -24,6 +25,29 @@
     "post": {"tests": 3, "failures": 0, "errors": 0},
     "independent_review": "Independent code review found no significant issues; independent live validation remains pending.",
     "autonomous_candidate_generation": false,
+    "training_admitted": false,
+    "native_weight_training": false,
+    "gs_delta": 0
+  },
+  "regression_extension": {
+    "status": "HOLD",
+    "baseline_sha": "c2b52f97ac4cf106592d6d5fdaca326515b0c369",
+    "candidate_sha": "5bac9e7bcbd5a0505032c94841bc6aa793ca7af7",
+    "workflow_sha256": "f5a7b2e7a8d31005a6349702c027815187ef38e1cfad089bf7b6212da645c322",
+    "test_sha256": "2daa310e8c7aae014474e57eef8eec9bd1c78a2208a109ae78cab782cc776c09",
+    "receiver_source_repository": "Hawkar-usls/janus-lapis",
+    "receiver_source_sha": "c35b9af34ce56a3545a8d60addc01f947997f4e8",
+    "receiver_source_file_sha256": "f9d3f17e578bd662f9404118e8054c378b15158f94ccd387dfbcb4ec035be84d",
+    "pre": "The expanded six-test version against the baseline workflow had six assertion failures across four test methods due to missing typed branch observations; receiver integrity and delayed replay cases passed. The baseline workflow did not invoke these tests in CI.",
+    "post": "Eight offline tests passed locally using the pinned receiver and disposable fixtures; no production ACK was modified.",
+    "target_local_ci": {
+      "run": "https://github.com/Hawkar-usls/AIFC/actions/runs/48660272095",
+      "tested_head_sha": "5bac9e7bcbd5a0505032c94841bc6aa793ca7af7",
+      "conclusion": "action_required",
+      "jobs_observed": 0,
+      "result": "HOLD: authorized workflow approval and successful test execution required."
+    },
+    "independent_review": "Code review found no significant issues; independent live validation remains pending.",
     "training_admitted": false,
     "native_weight_training": false,
     "gs_delta": 0
@@ -56,7 +80,7 @@
   },
   "limitations": [
     "PR 94 remains unmerged; its bounded wake is not proven on main.",
-    "The candidate has not run on main and does not prove three scheduled end-to-end cycles.",
+    "The candidate has not run on main and does not prove three scheduled end-to-end cycles; CI approval is required.",
     "No consumption, independent learning, model promotion, or scientific authority is established."
   ]
 }
