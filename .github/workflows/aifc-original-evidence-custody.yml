@@ -1,0 +1,76 @@
+name: AIFC original evidence custody audit
+on:
+  push:
+    branches: [fix/original-evidence-custody-audit]
+    paths: ['tools/audit_original_evidence_custody.py', '.github/workflows/aifc-original-evidence-custody.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aifc-original-custody-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.repository == 'Hawkar-usls/AIFC' && github.ref == 'refs/heads/fix/original-evidence-custody-audit' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.13'
+      - name: Install pinned original verifier requirements
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Read original artifact pins, scan authorized cloud archives, replay local SAL gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/audit_original_evidence_custody.py result
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: aifc-custody-audit-${{ github.run_attempt }}
+          path: result/
+          if-no-files-found: error
+          retention-days: 90
+  preserve:
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: evidence/original-custody-audit
+      - uses: actions/download-artifact@v4
+        with:
+          name: aifc-custody-audit-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/custody
+      - name: Preserve exact candidates and negative evidence without changing historical receipts
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,json,hashlib,pathlib,shutil
+          s=pathlib.Path(os.environ["RUNNER_TEMP"])/"custody";e=json.loads((s/"audit.json").read_bytes())
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert e["run"]==os.environ["GITHUB_RUN_ID"] and e["attempt"]==os.environ["GITHUB_RUN_ATTEMPT"] and e["head"]==os.environ["GITHUB_SHA"]
+          assert e["scientific_status"]=="HOLD" and e["historical_live_gate"]=="HOLD" and e["authority_promotion"] is False and e["paid_calls"]==e["gs_delta"]==0
+          expected={"audit.json"}|{"original-"+i+".zip" for i in e["exact_original_byte_candidates"]}
+          assert set(p.name for p in s.iterdir())==expected
+          for i,v in e["exact_original_byte_candidates"].items():
+              p=s/("original-"+i+".zip");assert sha(p)==v["sha256"]==v["pin"]["digest"].split(":")[1]
+          assert all(p.is_file() and not p.is_symlink() and p.stat().st_size<=32000000 for p in s.iterdir())
+          d=pathlib.Path("conformance/original-custody-audit")/e["run"]/e["attempt"];d.mkdir(parents=True,exist_ok=False)
+          for p in s.iterdir():shutil.copyfile(p,d/p.name)
+          (d/"manifest.json").write_text(json.dumps({p.name:sha(p) for p in s.iterdir()},sort_keys=True)+"\n")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add conformance/original-custody-audit/
+          git commit -m "AIFC original custody audit $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          git push origin HEAD:refs/heads/evidence/original-custody-audit
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/evidence/original-custody-audit | cut -f1)"
+          echo ORIGINAL_CUSTODY_AUDIT_PRESERVED
