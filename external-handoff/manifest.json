@@ -1,0 +1,109 @@
+{
+  "schema": "AIFC/external-replication-handoff/v1",
+  "source_commit": "bad4132a4c2b6c56fb19a3c2e1002276ddf434cd",
+  "source_repository": "Hawkar-usls/AIFC",
+  "files": [
+    {
+      "path": "spec/AIFC-SPEC-v1.0-draft.md",
+      "git_blob_sha1": "399ceacc0e97045eda61a270290c556e7ef0ce3e"
+    },
+    {
+      "path": "spec/STATE_MACHINE.md",
+      "git_blob_sha1": "c157cdcc1c6961f1dabe5e465b374fb7dcb19b74"
+    },
+    {
+      "path": "spec/CANONICALIZATION.md",
+      "git_blob_sha1": "caa6dc98ce0d835e1e7a9c123a2bd3a0589f04e7"
+    },
+    {
+      "path": "spec/WITNESS_LIFECYCLE.md",
+      "git_blob_sha1": "751da9b7fb8dae74735c3d5b1242d31ef7f105e8"
+    },
+    {
+      "path": "spec/TIME_AND_ORDERING.md",
+      "git_blob_sha1": "2d5b1585993568bb945a5eeb468f2462b3d535c0"
+    },
+    {
+      "path": "docs/REPLICATION_GUIDE.md",
+      "git_blob_sha1": "3a1d0629d240ee4db329923692ae5e8c38248729"
+    },
+    {
+      "path": "docs/ENTROPY_EVIDENCE.md",
+      "git_blob_sha1": "ef5d33670cc0f7ee96f7d85ee7921643fe58a341"
+    },
+    {
+      "path": "docs/CAUSAL_MODEL.md",
+      "git_blob_sha1": "ecc920068c2b7c7e38a0297ebaec6b7ec133f851"
+    },
+    {
+      "path": "docs/EVIDENCE_GRADES.md",
+      "git_blob_sha1": "0b8ff69112a4a037f09ff69bdc9511829a5cfd37"
+    },
+    {
+      "path": "docs/THREAT_MODEL.md",
+      "git_blob_sha1": "152abc252bd1248ac021c00262028f659e052da3"
+    },
+    {
+      "path": "test-vectors/README.md",
+      "git_blob_sha1": "de30a61edd0d58b5e843c2a31e2adaf00a40c58a"
+    },
+    {
+      "path": "conformance/AIFC-RELEASE-GATE-v1.json",
+      "git_blob_sha1": "8047effc218c5b15120539b011722b272ae0fa37"
+    },
+    {
+      "path": "conformance/state-machine-v1.json",
+      "git_blob_sha1": "061e9c1986602c5c5a4eb8a0e55f4c87027d67d1"
+    },
+    {
+      "path": "schemas/evidence-bundle.schema.json",
+      "git_blob_sha1": "39735151f7a4bf22c33673fd2fc6ef306485c42c"
+    },
+    {
+      "path": "schemas/verifier-result.schema.json",
+      "git_blob_sha1": "986010765a9e2bb5026935e0e0fdd3ffbe36c55a"
+    },
+    {
+      "path": "schemas/entropy-profile.schema.json",
+      "git_blob_sha1": "c3ebc179f558bcfde5dcd22d82779981d6864716"
+    },
+    {
+      "path": "schemas/witness-receipt.schema.json",
+      "git_blob_sha1": "694719699661b45bbd4d0220fbff89e566570a31"
+    },
+    {
+      "path": "schemas/quorum-certificate.schema.json",
+      "git_blob_sha1": "1daa930cca1bc941806a045ed09ce7df2e7236fe"
+    }
+  ],
+  "scope": "Public draft specification entrypoints, not a frozen release or exhaustive corpus",
+  "known_negative": {
+    "historical_artifacts_recovered": 0,
+    "expected_artifacts": 9,
+    "custody_audit_run": 48570729813,
+    "sal_v14_local": true,
+    "sal_v15_local": true,
+    "scientific_status": "HOLD",
+    "snap_r2": {
+      "run": 46320801790,
+      "rounds": 8,
+      "exact_matches": 0,
+      "bit_agreements": 1005,
+      "total_bits": 2048,
+      "admission": "NOT_ADMITTED"
+    }
+  },
+  "external_gates": {
+    "implementation_b": "PENDING",
+    "witness_quorum": {
+      "n": 4,
+      "f": 1,
+      "q": 3,
+      "enrollment": "NOT_CONFIRMED"
+    },
+    "entropy_review": "PENDING"
+  },
+  "admission": false,
+  "authority_delta": 0,
+  "gs_delta": 0
+}
