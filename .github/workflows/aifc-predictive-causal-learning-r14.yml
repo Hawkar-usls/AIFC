@@ -1,0 +1,146 @@
+name: AIFC R1.4 predictive causal learning
+on:
+  push:
+    branches: [research/aifc-r14-predictive-causal-learning]
+    paths: ['tools/predictive_causal_learning_r14.py', '.github/workflows/aifc-predictive-causal-learning-r14.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aifc-r14-predictive-learning
+  cancel-in-progress: false
+jobs:
+  fit:
+    if: github.repository == 'Hawkar-usls/AIFC' && github.ref == 'refs/heads/research/aifc-r14-predictive-causal-learning' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 26787209bf1a717c9e4ccd1d086b1f65364d55bd
+          path: organs
+          sparse-checkout: |
+            tools
+            protocol
+            janus_model
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 665480fa2d313d8d4d4244f291282d6ddef3cce7
+          path: tachyon
+          sparse-checkout: |
+            /tachyon_engine.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.13'
+      - name: Install CPU numerical dependencies
+        run: python -m pip install --disable-pip-version-check numpy==2.2.6 scipy==1.15.3 scikit-learn==1.7.2 joblib==1.5.2 threadpoolctl==3.6.0
+      - name: Learn from real historical AIFC runs, freeze predictions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/predictive_causal_learning_r14.py fit pre
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r14-frozen-${{ github.run_attempt }}
+          path: pre/
+          if-no-files-found: error
+          retention-days: 7
+  exam:
+    needs: fit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 26787209bf1a717c9e4ccd1d086b1f65364d55bd
+          path: organs
+          sparse-checkout: |
+            tools
+            protocol
+            janus_model
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.13'
+      - run: python -m pip install --disable-pip-version-check numpy==2.2.6
+      - uses: actions/download-artifact@v4
+        with:
+          name: r14-frozen-${{ github.run_attempt }}
+          path: pre
+      - name: Replay weights and time split, score baselines, fresh random control and archive interventions
+        run: python tools/predictive_causal_learning_r14.py verify pre exam
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r14-exam-${{ github.run_attempt }}
+          path: exam/
+          if-no-files-found: error
+          retention-days: 7
+  preserve:
+    needs: exam
+    if: github.repository == 'Hawkar-usls/AIFC' && github.ref == 'refs/heads/research/aifc-r14-predictive-causal-learning'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: evidence/aifc-r13-recovery-ledger
+      - uses: actions/download-artifact@v4
+        with:
+          name: r14-frozen-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r14-pre
+      - uses: actions/download-artifact@v4
+        with:
+          name: r14-exam-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r14-exam
+      - name: Retain all candidates including rejected weights and random control
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,json,hashlib,pathlib,shutil
+          t=pathlib.Path(os.environ["RUNNER_TEMP"])
+          a=t/"r14-pre"; b=t/"r14-exam"
+          def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          f=json.loads((a/"freeze.json").read_bytes()); e=json.loads((b/"exam.json").read_bytes())
+          assert f["run"]==e["run"]==os.environ["GITHUB_RUN_ID"]
+          assert f["attempt"]==e["attempt"]==os.environ["GITHUB_RUN_ATTEMPT"]
+          assert f["head"]==e["head"]==os.environ["GITHUB_SHA"]
+          assert e["freeze_sha256"]==digest(a/"freeze.json")
+          assert f["scientific_status"]==e["scientific_status"]=="HOLD" and e["production_admitted"] is False
+          assert f["paid_calls"]==e["paid_calls"]==f["gs_delta"]==e["gs_delta"]==0
+          assert all(digest(a/k)==h for k,h in f["files"].items())
+          names={"history.json","train.json","test.json","weights.json","predictions.json","freeze.json"}
+          assert set(p.name for p in a.iterdir())==names
+          assert set(p.name for p in b.iterdir())=={"exam.json","random-control.hex"}
+          files={**{"pre/"+p.name:p for p in a.iterdir()},**{"exam/"+p.name:p for p in b.iterdir()}}
+          assert all(p.is_file() and not p.is_symlink() for p in files.values()) and sum(p.stat().st_size for p in files.values())<8000000
+          dest=pathlib.Path("conformance/r14-learning")/f["run"]/f["attempt"]
+          dest.mkdir(parents=True,exist_ok=False)
+          for n,p in files.items():
+              q=dest/n;q.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,q)
+          (dest/"manifest.json").write_text(json.dumps({n:digest(p) for n,p in files.items()},sort_keys=True)+"\n")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add conformance/r14-learning/
+          git commit -m "AIFC R1.4 retain all candidates $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          git push origin HEAD:refs/heads/evidence/aifc-r13-recovery-ledger
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/evidence/aifc-r13-recovery-ledger | cut -f1)"
+          echo R14_DURABLE_RECEIPT_CONFIRMED
