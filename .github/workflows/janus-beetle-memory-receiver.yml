@@ -1,4 +1,5 @@
 name: JANUS Beetle Memory Receiver
+# CROFT live recovery 2026-12-10: owner-authorized wake via existing push trigger; no changes to gates or cadence.
 on:
   schedule:
     - cron: '47 * * * *'
