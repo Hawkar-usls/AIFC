@@ -1,0 +1,95 @@
+{
+  "authority_delta": 0,
+  "checks": {
+    "historical_trial_not_aifc_certified": true,
+    "native_frontier_missing_profile_rejected": "CANDIDATE_PROFILE_SCHEMA_MISMATCH",
+    "release_gate": "DRAFT_NOT_SATISFIED"
+  },
+  "claim_admitted": false,
+  "index": 1,
+  "input_edge": {
+    "blob": "1d612419fc546223d66fac0db7b0d9d883e640f9",
+    "commit": "9ebc08cb50b7c80143d7d73401f6539a38bb9804",
+    "path": "r36-relay/receipt.json",
+    "receipt_sha256": "0b75ffc5d97b687bb6fe4390ce43bb003d805ee367ebc98d0566d3098a27617d",
+    "repo": "Hawkar-usls/janus-io-public",
+    "run_conclusion": "success",
+    "run_id": 48560925174,
+    "sha256": "5218888f58bf81f2ca687570e047385f239bd806430e0d7f4ceb1bdbcd6ea935"
+  },
+  "payload": {
+    "aifc_release_status": "DRAFT_NOT_SATISFIED",
+    "aifc_summary": {
+      "admitted": false,
+      "grade": "NOT_ADMITTED",
+      "independent_replications": 0,
+      "internal_adversarial_audit_pass": false,
+      "mandatory_gates": {
+        "ANYTIME_VALID_EVIDENCE": "UNKNOWN",
+        "BYZANTINE_SAFE_QUORUM": "UNKNOWN",
+        "CANONICALIZATION": "UNKNOWN",
+        "CERTIFIED_TRIAL_CREATION": "UNKNOWN",
+        "EXACT_PRE_TARGET_FREEZE": "UNKNOWN",
+        "EXTERNAL_FRESHNESS": "UNKNOWN",
+        "FAIL_CLOSED_VERIFIER": "UNKNOWN",
+        "GLOBAL_TRIAL_LEDGER": "UNKNOWN",
+        "MACHINE_READABLE_CAUSAL_DAG": "UNKNOWN",
+        "MULTIPLICITY_ACCOUNTING": "UNKNOWN",
+        "POST_FREEZE_TARGET_GENERATION": "UNKNOWN",
+        "PROOF_CARRYING_ENTROPY_PROFILE": "UNKNOWN",
+        "WITNESS_KEY_LIFECYCLE": "UNKNOWN"
+      },
+      "mechanism_established": false,
+      "package_id": "HISTORICAL-I0-REVIEW-i0-retro-42113589660",
+      "package_sha256": "e325845585990008e907b0ee2dcd3a2919b2bc2cb717d918b1024780113846bc",
+      "physical_retrocausality_claimed": false,
+      "schema": "janus.demihead.aifc_witness_package_summary.v1",
+      "statistical_threshold_crossed": false,
+      "trial_state": "TERMINAL"
+    },
+    "claim_admitted": false,
+    "elapsed_seconds_reported": 120.049,
+    "exact_match": false,
+    "historical_source": {
+      "blob": "e93e9a5ff113cc5efb8783d5a5420af408b281da",
+      "commit": "70b4c9afdfe069835131933a45028b16ff7ef37d",
+      "path": "registry/uap/JANUS-I0-RETRO-SHA-TRIAL-42113589660-RESULT-v1.0.json",
+      "repo": "Hawkar-usls/janus-meta-registry",
+      "sha256": "e325845585990008e907b0ee2dcd3a2919b2bc2cb717d918b1024780113846bc"
+    },
+    "historical_source_sha256": "e325845585990008e907b0ee2dcd3a2919b2bc2cb717d918b1024780113846bc",
+    "matching_bits": 107,
+    "new_measurement": false,
+    "physical_retrocausality_established": false,
+    "receive_run": 42113589660,
+    "send_run": 42113610517,
+    "total_bits": 256,
+    "training_allowed": false,
+    "trial_id": "i0-retro-42113589660"
+  },
+  "payload_sha256": "741286bf99ff6d776561f09db5fa99019e85994bd5c4293ee21474d0c48e3ff6",
+  "receipt_sha256": "f2dd508de3aafe9eb4652f0753f9a7072e5b4feae301ad40cd46adfd9ba11e6c",
+  "repository": "Hawkar-usls/AIFC",
+  "run_id": 48560933968,
+  "schema": "janus.agape.r36.relay_receipt.v1",
+  "source_pins": [
+    {
+      "blob": "8047effc218c5b15120539b011722b272ae0fa37",
+      "commit": "e349642eba1c5d2b39b841d85ce4be0e2836761e",
+      "path": "conformance/AIFC-RELEASE-GATE-v1.json",
+      "repo": "Hawkar-usls/AIFC",
+      "sha256": "1c94c157c1248078e1eee7d94bd3077dc07b6ca81f71d119968892ded9e372a4"
+    },
+    {
+      "blob": "88a70f80ad37976b70b7116d6c2af3b0f5c2ceea",
+      "commit": "e349642eba1c5d2b39b841d85ce4be0e2836761e",
+      "path": "reference/verifier/frontier.py",
+      "repo": "Hawkar-usls/AIFC",
+      "sha256": "df8436c22e3ce671f3a29a9aba85dd2457560e85d91523232460dd2a27acb898"
+    }
+  ],
+  "stage": "AIFC",
+  "training_allowed": false,
+  "trial": "AGAPE-R36-I0-AIFC-20261210-01",
+  "workflow_head": "8307c3481a92ce5df703e326475ade7ae08fc94e"
+}
