@@ -1,0 +1,41 @@
+{
+  "id": "SNAP_EXTERNAL_PILOT_R1_RESULT",
+  "source_commit": "7dedead449f4975d890629e336dba1c78993696e",
+  "run": 46320393682,
+  "result": {
+    "candidate_kind": "DETERMINISTIC_CONTROL_NOT_TACHYON",
+    "candidate_timestamp": 1795992906,
+    "checks": {
+      "tampered_candidate": true,
+      "wrong_randomness": true,
+      "wrong_round": true,
+      "wrong_signature": true
+    },
+    "entropy_certified": false,
+    "exact_match": false,
+    "external_quorum": false,
+    "margin_seconds": 120,
+    "name": "SNAP!",
+    "plan_timestamp": 1795992906,
+    "round": 34396554,
+    "scheduled_round": 1795993026,
+    "source_signature_verified": true,
+    "terminal_grade": "NOT_ADMITTED",
+    "timestamp_verified": true,
+    "unresolved": [
+      "single external TSA, no independent quorum or global ledger",
+      "drand threshold computational assumptions and possible early signing not established by signature",
+      "historical key lifecycle, external ratification and independent verifier incomplete"
+    ],
+    "witness_count": 1
+  },
+  "artifacts": [
+    {
+      "id": 15333926420,
+      "digest": "sha256:ccffe41891cd947dcdeca566ae5085851504c2cbb47aca95711bb5a281544ad0",
+      "name": "snap-external-pilot",
+      "expires_at": "2027-01-28T22:57:12Z"
+    }
+  ],
+  "claim_ceiling": "NOT_ADMITTED; external source and one timestamp verified, control not Tachyon, no certified entropy/quorum"
+}

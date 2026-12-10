@@ -1,0 +1,120 @@
+{
+  "id": "SNAP_R2_REAL_TACHYON_EXTERNAL_RESULT",
+  "date": "2026-11-30",
+  "status": "EXTERNAL_TIMESTAMP_AND_SIGNED_TARGET_REPLAY_PASS__NO_EXACT_MATCH__NOT_ADMITTED",
+  "source_commit": "e78a4e1b68f7b9fc403ea113586c86b8db3bc87c",
+  "run": "https://github.com/Hawkar-usls/AIFC/actions/runs/46320801790",
+  "freeze": {
+    "candidate_time": 1795993227,
+    "created_time": 1795993196,
+    "margin_seconds": 270,
+    "plan_time": 1795993196,
+    "pre_return_sha256": "fb85e34cab4d617b16d6ab495368dceed77ce2171ed97419461f8c282cb89c80",
+    "rounds": [
+      34396711,
+      34396712,
+      34396713,
+      34396714,
+      34396715,
+      34396716,
+      34396717,
+      34396718
+    ],
+    "structured_control_correct": 1334,
+    "structured_control_total": 2048,
+    "view_sha256": "70ca2808cae1d2222bb190c2c59f4f0d126fd83ac96baab1ee91db28ff0d5ba3",
+    "view_time": 1795993227,
+    "work": {
+      "fit_calls": 21242,
+      "grid_fits": 103642,
+      "leaves": 10621
+    }
+  },
+  "result": {
+    "N": 8,
+    "bits_per_trial": 256,
+    "candidate_kind": "REAL_TACHYON_R6H",
+    "entropy_certified": false,
+    "equal_bits": 1005,
+    "exact_matches": 0,
+    "external_quorum": false,
+    "grade": "NOT_ADMITTED",
+    "margin_seconds": 270,
+    "missing": 0,
+    "name": "SNAP!",
+    "observed": 8,
+    "physical_interpretation": "NO_AUTOMATIC_PHYSICAL_RETROCAUSALITY_CLAIM",
+    "rounds": [
+      34396711,
+      34396712,
+      34396713,
+      34396714,
+      34396715,
+      34396716,
+      34396717,
+      34396718
+    ],
+    "signed_times": [
+      1795993196,
+      1795993196,
+      1795993227,
+      1795993227,
+      1795993523
+    ],
+    "structured_control_correct": 1334,
+    "structured_control_total": 2048,
+    "total_bits": 2048,
+    "witness_count": 1
+  },
+  "replay": {
+    "N": 8,
+    "bits_per_trial": 256,
+    "candidate_kind": "REAL_TACHYON_R6H",
+    "entropy_certified": false,
+    "equal_bits": 1005,
+    "exact_matches": 0,
+    "external_quorum": false,
+    "grade": "NOT_ADMITTED",
+    "margin_seconds": 270,
+    "missing": 0,
+    "name": "SNAP!",
+    "observed": 8,
+    "physical_interpretation": "NO_AUTOMATIC_PHYSICAL_RETROCAUSALITY_CLAIM",
+    "rounds": [
+      34396711,
+      34396712,
+      34396713,
+      34396714,
+      34396715,
+      34396716,
+      34396717,
+      34396718
+    ],
+    "signed_times": [
+      1795993196,
+      1795993196,
+      1795993227,
+      1795993227,
+      1795993523
+    ],
+    "structured_control_correct": 1334,
+    "structured_control_total": 2048,
+    "total_bits": 2048,
+    "witness_count": 1
+  },
+  "artifacts": [
+    {
+      "id": 15333887169,
+      "digest": "sha256:90e2cc4c14951a1e6797d6a1e0d2102f073a9cb7c684cfec6a4888a03483672c",
+      "name": "snap-r2-pre-return-1",
+      "expires_at": "2027-02-27T22:59:38Z"
+    },
+    {
+      "id": 15333639006,
+      "digest": "sha256:4dee78e7451e4bacce7d8bafcffae3f89da37ee4cee56fe3156666e2f5a1501a",
+      "name": "snap-r2-terminal-1",
+      "expires_at": "2027-02-27T22:59:38Z"
+    }
+  ],
+  "limits": "Eight fixed future scheduled drand rounds; single external timestamp authority; common candidate/replay controller; no independent quorum, entropy bound, actual generation-time proof or full native AIFC admission. Results are descriptive. All eight observed; no substitutions. Artifact hashes preserved, raw evidence artifacts expire."
+}
