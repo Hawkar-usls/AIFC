@@ -4,22 +4,49 @@ on:
   schedule:
     - cron: '47 * * * *'
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/janus-beetle-memory-receiver.yml'
+      - 'tests/test_beetle_receiver_workflow.py'
   push:
     branches: [main]
     paths:
       - '.github/workflows/janus-beetle-memory-receiver.yml'
 
 permissions:
-  contents: write
-
-concurrency:
-  group: janus-beetle-memory-receiver
-  cancel-in-progress: false
+  contents: read
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: target
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-lapis
+          ref: c35b9af34ce56a3545a8d60addc01f947997f4e8
+          path: beetle-client
+          persist-credentials: false
+      - name: Test receiver recovery and replay offline
+        env:
+          BEETLE_RECEIVER_PATH: ${{ github.workspace }}/beetle-client/tools/beetle_memory_receiver.py
+        working-directory: target
+        run: python -B -m unittest discover -s tests -p test_beetle_receiver_workflow.py -v
+
   receive:
+    if: github.event_name != 'pull_request'
+    needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    permissions:
+      contents: write
+    concurrency:
+      group: janus-beetle-memory-receiver
+      cancel-in-progress: false
     steps:
       - name: Checkout recipient repository
         uses: actions/checkout@v4
@@ -40,10 +67,24 @@ jobs:
         working-directory: target
         run: |
           set -euo pipefail
-          if git ls-remote --exit-code --heads origin beetle-memory >/dev/null 2>&1; then
-            git fetch origin beetle-memory
+          if git ls-remote --exit-code --heads origin beetle-memory >/dev/null; then
+            echo 'BEETLE_INBOX_BRANCH=EXISTING'
+            if git fetch origin beetle-memory; then
+              :
+            else
+              status=$?
+              echo 'BEETLE_INBOX_BRANCH=FETCH_FAILED'
+              exit "$status"
+            fi
             git switch -C beetle-memory origin/beetle-memory
           else
+            status=$?
+            if [[ "$status" != 2 ]]; then
+              echo 'BEETLE_INBOX_BRANCH=LOOKUP_FAILED'
+              echo "Cannot verify durable inbox branch" >&2
+              exit "$status"
+            fi
+            echo 'BEETLE_INBOX_BRANCH=MISSING'
             git switch --orphan beetle-memory
             git rm -rf . >/dev/null 2>&1 || true
           fi
