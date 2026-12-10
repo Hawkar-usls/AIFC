@@ -1,0 +1,62 @@
+{
+  "schema": "janus.beetle.receiver_recovery_candidate.v1",
+  "status": "HOLD",
+  "purpose": "Operator-assisted engineering evidence candidate for Janus-Demiurge issues 1139 and 1117; not an admitted training example.",
+  "references": [
+    "https://github.com/Hawkar-usls/AIFC/issues/96",
+    "https://github.com/Hawkar-usls/AIFC/pull/94",
+    "https://github.com/Hawkar-usls/Janus-Demiurge/issues/1139",
+    "https://github.com/Hawkar-usls/Janus-Demiurge/issues/1117"
+  ],
+  "candidate": {
+    "repository": "Hawkar-usls/AIFC",
+    "baseline_sha": "ae55564b03aad58b87ba11e20ef970123ae141c0",
+    "candidate_sha": "6098a6935ff31c595be024bd4537c06c472a87e9",
+    "workflow": ".github/workflows/janus-beetle-memory-receiver.yml",
+    "workflow_sha256": "3089bbee366d10a39bc22f430af9d0db71f3405a1cfd212daf76315837f7af53",
+    "test": "tests/test_beetle_receiver_workflow.py",
+    "test_sha256": "feded2fd9f082e0bc7eb22daa11239490000af7d5a60af0af13c8444c754b72e",
+    "defect": "A failed git ls-remote was treated as a missing durable inbox branch, entering orphan initialization.",
+    "incident_causation": "UNKNOWN; no evidence attributes the observed schedule gap to this defect.",
+    "reproduction": "Run the candidate test against the baseline workflow: remote exit 128 incorrectly succeeds. Against the candidate workflow all three tests pass.",
+    "command": "python -B -m unittest discover -s tests -p test_beetle_receiver_workflow.py -v",
+    "pre": {"tests": 3, "failures": 1, "errors": 0},
+    "post": {"tests": 3, "failures": 0, "errors": 0},
+    "independent_review": "Independent code review found no significant issues; independent live validation remains pending.",
+    "autonomous_candidate_generation": false,
+    "training_admitted": false,
+    "native_weight_training": false,
+    "gs_delta": 0
+  },
+  "live_delivery": {
+    "receiver_ref": "c35b9af34ce56a3545a8d60addc01f947997f4e8",
+    "run": "https://github.com/Hawkar-usls/AIFC/actions/runs/48654827460",
+    "trigger": "push",
+    "commit": "ec5e3e5",
+    "sequence": 110,
+    "batch_id": "7e4b2e7d62c70572213b",
+    "sha256": "1ba81feed8eb1bac4ad1cef72a1daf7f0d7241f030e8642e23dfe2869579c7c8",
+    "ack_scope": "INBOX_DURABLE_UNVERIFIED__NOT_RUNTIME_CONSUMPTION",
+    "replay": "Local replay of original sequence 110 with previous durable ACK advanced once and left inbox bytes unchanged on second replay.",
+    "subsequent_routing": "https://github.com/Hawkar-usls/janus-lapis/actions/runs/48654409032",
+    "autonomous_cycles_after_candidate": 0,
+    "required_autonomous_cycles": 3,
+    "scheduler_cause": "UNKNOWN"
+  },
+  "sal_failures": {
+    "tested_sha": "a10f578976d8d3715a86ad4a62b29d0d5a2e135c",
+    "v14_run": "https://github.com/Hawkar-usls/AIFC/actions/runs/48630997209/job/149454575681",
+    "v15_run": "https://github.com/Hawkar-usls/AIFC/actions/runs/48630997743/job/149454577584",
+    "observation": "Both exams failed with HTTP 404 during historical artifact provenance lookup before completion; scientific acceptance remains unestablished.",
+    "historical_artifact_id": 9011542150,
+    "historical_run_id": 31224356379,
+    "historical_artifact_list_count": 0,
+    "cause": "Historical artifact is unavailable; expiration is plausible given original 90-day retention but not independently proven.",
+    "resolution": "HOLD pending independently verifiable historical evidence and full original exams; checks and thresholds unchanged."
+  },
+  "limitations": [
+    "PR 94 remains unmerged; its bounded wake is not proven on main.",
+    "The candidate has not run on main and does not prove three scheduled end-to-end cycles.",
+    "No consumption, independent learning, model promotion, or scientific authority is established."
+  ]
+}
