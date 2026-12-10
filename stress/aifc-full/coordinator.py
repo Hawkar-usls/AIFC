@@ -1,5 +1,5 @@
 """Freeze fixture-only corpus, then compare results and replay actual AIFC fixture."""
-import copy,hashlib,json,os,pathlib,random,subprocess,sys,tempfile,itertools
+import copy,hashlib,json,os,pathlib,random,subprocess,sys,tempfile,itertools,shutil
 from fractions import Fraction
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 def canon(x):return json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode()
@@ -109,6 +109,8 @@ def compare(inp,res,out):
         req(real["terminal_grade"]=="NOT_ADMITTED" and real["fail_open"] is False,"REFERENCE_GRADE")
         dump(out/"original-replay.json",real)
         dump(out/"original-package.json",pkg)
+        shutil.copytree(pathlib.Path(td)/"objects",out/"original-store"/"objects")
+        dump(out/"original-store"/"index.json",{"schema":"AIFC/evidence-store-index/v1","store_id":"test-store","entries":store.entries})
     suite=subprocess.run([sys.executable,"-m","unittest","discover","-s","reference/tests","-v"],cwd=ROOT,capture_output=True,text=True,timeout=240)
     (out/"original-suite.log").write_text(suite.stdout+suite.stderr)
     sys.path.insert(0,str(ROOT/"ego/research/ego"));sys.path.insert(0,str(ROOT/"snap/tools"));import critic,snap_r3_bound
