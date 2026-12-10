@@ -40,10 +40,15 @@ jobs:
         working-directory: target
         run: |
           set -euo pipefail
-          if git ls-remote --exit-code --heads origin beetle-memory >/dev/null 2>&1; then
+          if git ls-remote --exit-code --heads origin beetle-memory >/dev/null; then
             git fetch origin beetle-memory
             git switch -C beetle-memory origin/beetle-memory
           else
+            status=$?
+            if [[ "$status" != 2 ]]; then
+              echo "Cannot verify durable inbox branch" >&2
+              exit "$status"
+            fi
             git switch --orphan beetle-memory
             git rm -rf . >/dev/null 2>&1 || true
           fi
