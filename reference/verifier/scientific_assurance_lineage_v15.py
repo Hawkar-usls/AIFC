@@ -30,6 +30,7 @@ import urllib.error
 import urllib.request
 import zipfile
 
+from historical_evidence import require_metadata, require_bytes
 from canonical import CanonicalizationError, loads_strict
 from schema_runtime import RuntimeSchemaError, validate_protocol_object
 from scientific_assurance_lineage_v14 import (
@@ -510,13 +511,13 @@ def _verify_live_provenance(
             if not isinstance(expected, Mapping):
                 raise ScientificAssuranceLineageV15Error("LIVE_ARTIFACT_ROW_INVALID")
             artifact_id = int(expected.get("artifact_id"))
-            artifact = api_get(f"{base}/actions/artifacts/{artifact_id}")
+            artifact = require_metadata(api_get, f"{base}/actions/artifacts/{artifact_id}", artifact_id)
             run = artifact.get("workflow_run") or {}
             if artifact.get("id") != artifact_id or artifact.get("name") != expected.get("name"):
                 raise ScientificAssuranceLineageV15Error(f"LIVE_ARTIFACT_IDENTITY_REBINDING:{artifact_id}")
             if artifact.get("digest") != expected.get("digest") or artifact.get("expired") is not False or run.get("head_sha") != expected.get("head_sha"):
                 raise ScientificAssuranceLineageV15Error(f"LIVE_ARTIFACT_PROVENANCE_REJECTED:{artifact_id}")
-            raw = artifact_bytes(artifact_id)
+            raw = require_bytes(artifact_bytes, artifact_id)
             digest = "sha256:" + hashlib.sha256(raw).hexdigest()
             if digest != expected.get("digest"):
                 raise ScientificAssuranceLineageV15Error(f"LIVE_ARTIFACT_BYTES_REBINDING:{artifact_id}")

@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VERIFIER = ROOT / "reference" / "verifier"
 sys.path.insert(0, str(VERIFIER))
 
+from historical_evidence import EvidenceUnavailable
+
 from scientific_assurance_lineage_v15 import (  # noqa: E402
     ScientificAssuranceLineageV15Error,
     verify_authority_closure_live,
@@ -87,6 +89,9 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
+    except EvidenceUnavailable as exc:
+        print(str(exc), file=sys.stderr)
+        raise SystemExit(2)
     except ScientificAssuranceLineageV15Error as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         raise SystemExit(2)

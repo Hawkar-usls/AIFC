@@ -1,0 +1,5 @@
+# Prospective causal recovery R1.1
+
+This is a new candidate reproducibility exam, not historical reconstruction. Run each of the three exact historical Git commits on two separate GitHub-hosted jobs. Verify commit and tree, install historical hash-locked dependencies, record the actual output and exit code, and compare exact report bytes on a seventh runner. SAL v1.2/v1.3 use their historical checkers; SAL v1.4 uses only its historical local verifier because original remote artifacts remain unavailable. Its live provenance flag must be false. All six candidate manifests carry new run/attempt IDs, harness revision and SHA-256; no historic receipt is changed.
+
+A green comparison demonstrates scoped same-platform reproducibility, not independent external attestation, historical ZIP recovery, SAL v1.4 live success, or SAL v1.5 semantic replay. Scientific status remains HOLD. Candidate artifacts require durable archival, external review, and a new versioned prospective admission contract before any authority promotion. No paid provider or external service is used.

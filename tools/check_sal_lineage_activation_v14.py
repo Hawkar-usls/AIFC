@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VERIFIER = ROOT / "reference" / "verifier"
 sys.path.insert(0, str(VERIFIER))
 
+from historical_evidence import EvidenceUnavailable
+
 from schema_runtime import validate_protocol_object
 from scientific_assurance_lineage_v14 import (
     ACTIVATED_IDS,
@@ -96,4 +98,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except EvidenceUnavailable as exc:
+        print(str(exc), file=sys.stderr)
+        raise SystemExit(2)
