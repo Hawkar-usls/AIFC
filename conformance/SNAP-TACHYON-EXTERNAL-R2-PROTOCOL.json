@@ -1,0 +1,40 @@
+{
+  "id": "SNAP_R2_TACHYON_EXTERNAL_CHALLENGE",
+  "status": "FROZEN_BEFORE_EXECUTION__NOT_ADMITTED",
+  "source": {
+    "tachyon_repo": "Hawkar-usls/Demi_Head",
+    "tachyon_commit": "69bb35b776b9d5364ad14bd03289e6484ec9b4c6",
+    "r6h_blob": "ee3b38d26ab900ebd83e6eecb59095c6e7b6128c",
+    "snap_r1_blob": "2b789912ba352c3ff582c8948cbe7a969b20bc46",
+    "prior_result": "https://github.com/Hawkar-usls/Demi_Head/blob/ba5ac8259c11789a1ebc8f42e6e8bc7483f8948f/research/tachyon/r6i_aifc_result_20261130.json"
+  },
+  "trial": {
+    "N": 8,
+    "K": 1,
+    "bits": 256,
+    "history_namespace": 20000,
+    "training": "frozen R6H training recipe and policy; independent of target bytes",
+    "rounds": "eight consecutive Quicknet rounds fixed in plan from local time + 300 seconds before candidate computation; all candidates frozen before first scheduled round with >=30s margin; no substitution",
+    "derivation": "identity of authenticated drand randomness bytes",
+    "statistics": "exact hit count primary; bit agreement descriptive; no admitted guessing bound, no claim of uniform information-theoretic entropy"
+  },
+  "evidence": {
+    "timestamp": "FreeTSA RFC3161 for plan, CREATED batch, PRE_RETURN batch, conditioning view, terminal; bind SHA256 of bytes and preceding receipts",
+    "verification": "separate GitHub runner replays timestamp chain, all BLS signatures, exact candidates and comparison; not independent implementation/custody",
+    "publication": "all eight slots and terminal rows, failures explicit; workflow attempt bound; partial artifacts preserved"
+  },
+  "external_intake": {
+    "n": 4,
+    "f": 1,
+    "q": 3,
+    "required": "externally ratified independent operator registry with distinct keys and administration; native AIFC typed signed plan, CREATED, PRE_RETURN, conditioning view, terminal and external freshness; no self-generated production witness keys",
+    "status": "BLOCKED_NO_EXTERNAL_OPERATORS"
+  },
+  "entropy": {
+    "source": "drand Quicknet threshold BLS",
+    "reference": "https://docs.drand.love/docs/security-model/",
+    "status": "UNADMITTED_COMPUTATIONAL_ASSUMPTIONS",
+    "notes": "Signature authenticates deterministic round output; threshold key compromise permits future computation. No 2^-256 information-theoretic claim. Independent audit and conservative bound needed."
+  },
+  "limits": "Local plan creation before external timestamp is not AIFC plan quorum. Shared GitHub controller, external timestamps do not prove slot completeness or anti-equivocation. Never promote AIFC grade; no main change."
+}
