@@ -1,0 +1,34 @@
+{
+  "schema": "aifc.hawking101.frozen_trial.v1",
+  "trial_id": "JANUS-HAWKING101-20270103-01",
+  "trial_type": "DETERMINISTIC_BASELINE_CONTROL_NOT_NATIVE_MODEL",
+  "status": "FROZEN_CANDIDATE_PENDING_EXTERNAL_WITNESS",
+  "request_id": "JANUS-FMD-101-R1",
+  "source_commit": "861f4de40cc3848c623171bfce8d2caf349a6e1a",
+  "entropy": {
+    "provider": "drand",
+    "beacon": "quicknet",
+    "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+    "scheme": "bls-unchained-g1-rfc9380",
+    "genesis_unix": 1692803367,
+    "period_seconds": 3,
+    "round": 35377012,
+    "round_timestamp_utc": "2027-01-03T00:00:00Z"
+  },
+  "candidate": {
+    "algorithm": "SHA256(ASCII exact preimage)",
+    "preimage": "JANUS-HAWKING101-R1|AIFC-I0-FUNDAMENTUM-LAPIS-R1|drand-quicknet|round=35377012|BASELINE-CONTROL",
+    "hex": "2880ee148b609e2ff1f6e366fdf2daa34e8d1c6db509212948b4469c3cd28a83",
+    "bits": 256
+  },
+  "protocol": {
+    "no_new_candidate_after_freeze": true,
+    "no_post_target_edits": true,
+    "all_attempts_recorded": true,
+    "external_witness_quorum": "NOT_YET_OBTAINED",
+    "native_model_prediction": "NOT_YET_EXECUTED",
+    "full_aifc_admission": "HOLD",
+    "survive_maat": "UNCHANGED"
+  },
+  "interpretation": "Real prospective pre-target baseline trial. A matching target would be subject to independent authentication and causal audit; this is not a message from the future."
+}

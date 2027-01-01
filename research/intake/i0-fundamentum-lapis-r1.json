@@ -1,0 +1,58 @@
+{
+  "schema": "aifc.cross_domain_intake.v1",
+  "id": "AIFC-I0-FUNDAMENTUM-LAPIS-R1",
+  "status": "HOLD_SOURCE_ONLY",
+  "sources": [
+    {
+      "repo": "Hawkar-usls/janus-io",
+      "role": "private_benchmark_source",
+      "claims": "PoW scheduler rare-tail telemetry; not SHA-256 prediction",
+      "raw_data": "PRIVATE_DO_NOT_EXPORT"
+    },
+    {
+      "repo": "Hawkar-usls/janus-io-public",
+      "role": "public_i0_evidence",
+      "claims": "A18.42 admission-wave segmentation in tested setup; not future-event prediction"
+    },
+    {
+      "repo": "Hawkar-usls/Janus-Fundamentum",
+      "role": "proof_method_source",
+      "claims": "A3 scoped theorem; P versus NP open; not retrocausality"
+    },
+    {
+      "repo": "Hawkar-usls/janus-lapis",
+      "role": "deterministic_transformation",
+      "entrypoint": "tools/lapis_converter.py",
+      "claims": "JSON transformation is not scientific verification"
+    }
+  ],
+  "destination": "Hawkar-usls/AIFC",
+  "research_question": "Do any preregistered candidate bytes match a later independently generated entropy target beyond a declared forward-causal bound?",
+  "pipeline": [
+    "discover source artifacts and freeze source commit/blob SHA",
+    "redact private raw I0 runs, credentials, pool identifiers and personal data; publish only reviewed public evidence",
+    "build domain-separated JSON envelopes with original claims, source provenance and negative results",
+    "run existing Lapis converter only for deterministic representation, retain original bytes and converter version",
+    "admit to AIFC trial only if certified trial slot predates candidate generation and PRE_RETURN freeze predates independent target generation",
+    "validate independent witness quorum, entropy provenance, causal DAG, multiplicity and anytime-valid statistics",
+    "publish machine-verifiable verdict with independent audit"
+  ],
+  "controls": [
+    "sham timing",
+    "random candidate",
+    "post-target leakage canary",
+    "replay and rollback rejection",
+    "all initiated trials visible including failures"
+  ],
+  "prohibitions": [
+    "no mining or remote execution from this manifest",
+    "no publication of private raw I0 evidence",
+    "no transfer of theorem authority from Fundamentum to future-prediction claims",
+    "no assertion of reverse causality without independent evidence",
+    "no change to SURVIVE or MAAT"
+  ],
+  "observed_future_responses": 0,
+  "observed_retrocausal_evidence": false,
+  "admission": "HOLD",
+  "note": "This is a prospective integration contract, not an executed pipeline or evidence of a response."
+}
