@@ -1,0 +1,29 @@
+name: Hawking 101 prospective dialogue audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/hawking101_dialogue.py'
+      - '.github/workflows/hawking101-dialogue.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Deterministic request self-test
+        run: python tools/hawking101_dialogue.py self-test
+      - name: Freeze invitation artifact
+        run: python tools/hawking101_dialogue.py request --output hawking101_request.json
+      - name: Scan public replies (observation only)
+        if: github.event_name == 'workflow_dispatch'
+        run: python tools/hawking101_dialogue.py scan --pages 5 --output hawking101_scan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hawking101-audit
+          path: hawking101_*.json
+          if-no-files-found: error
