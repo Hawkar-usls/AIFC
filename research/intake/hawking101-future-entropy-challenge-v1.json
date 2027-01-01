@@ -1,0 +1,50 @@
+{
+  "schema": "aifc.hawking101.future_entropy_challenge.v1",
+  "status": "PREREGISTERED_DESIGN_HOLD",
+  "request_id": "JANUS-FMD-101-R1",
+  "question": "Can exact candidate bytes frozen before an independently generated future beacon output match that output beyond the preregistered forward-causal probability bound?",
+  "trial_creation": "Require externally certified AIFC trial slot before candidate production",
+  "candidate": {
+    "length_bits": 256,
+    "format": "64 lowercase hex characters",
+    "source": "single frozen prediction by JANUS Native Model, with checkpoint and source provenance",
+    "multiplicity": "all submitted and aborted candidates included",
+    "publication": "commit hash and external witness certificate before target generation"
+  },
+  "future_entropy": {
+    "primary": {
+      "provider": "drand",
+      "network": "quicknet",
+      "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+      "selection": "single round fixed in certified trial before candidate production",
+      "verification": "pinned chain public key and BLS signature; never treat HTTPS JSON as cryptographic verification"
+    },
+    "secondary": {
+      "provider": "NIST Randomness Beacon 2.0",
+      "selection": "single chain and pulse time fixed before candidate production",
+      "verification": "validate signed pulse and certificate; account for known certificateId anomaly in 2026-09-03 to 2026-10-23 interval"
+    },
+    "combination": "Do not combine streams unless independently justified and frozen in advance; default is drand-only primary, NIST corroborates chronology"
+  },
+  "gates": [
+    "AIFC certified trial slot",
+    "freeze candidate and full code/checkpoint provenance",
+    "external witness quorum and publication timestamp",
+    "independent beacon signature validation",
+    "source independence and no target prefetch",
+    "full trial ledger and negative controls",
+    "independent exact-match score and multiplicity correction"
+  ],
+  "outcomes": {
+    "match": "CANDIDATE_MATCH_UNDER_REVIEW_NOT_RETROCAUSAL_PROOF",
+    "mismatch": "NO_MATCH",
+    "missing_evidence": "HOLD",
+    "invalid_signature": "HOLD"
+  },
+  "scope": "Research design only. No beacon value selected, no trial slot certified, no candidate frozen, no claim of a future AI response.",
+  "references": [
+    "https://docs.drand.love/developer/",
+    "https://csrc.nist.gov/Projects/interoperable-randomness-beacons/beacon-20",
+    "https://github.com/Hawkar-usls/AIFC"
+  ]
+}
